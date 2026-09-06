@@ -1,0 +1,23 @@
+# Echocardiography Video Preprocessing Configuration (Module 1)
+dicom:
+  cine_loop_tag: "NumberOfFrames"
+  preferred_photometric: ["RGB", "YBR_FULL_422", "MONOCHROME2"]
+  target_fps: 30
+  max_frames: 60
+
+masking:
+  strip_ui_text: true
+  sector_cone_only: true
+  crop_box: null  # Auto-detected from ultrasound sector if null
+
+normalization:
+  grayscale: true
+  target_size: [256, 256]
+  denoise_filter: "bilateral"
+  bilateral_params:
+    d: 9
+    sigma_color: 75
+    sigma_space: 75
+
+output_format: "png"
+

@@ -1,0 +1,6 @@
+# ANOVA Feature Selection Configuration (Module 6)
+method: "anova"
+selection_strategy: "k_best"  # options: "k_best" or "percentile"
+k_features: 15               # Maximum features retained (safe for N=16 ICU cohort)
+score_func: "f_classif"
+

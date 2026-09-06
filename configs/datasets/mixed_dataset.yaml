@@ -1,0 +1,22 @@
+# Mixed Dataset Configuration (Phase 2 Extension)
+name: "mixed_cohort"
+patient_count: 102
+description: "Mixed patients with Fundus images and Clinical Excel (Echo to be plugged in Phase 2)"
+
+paths:
+  mixed_root_dir: "data/DATASET/data/CVD PROJECT DATA (FUNDUS+ECG)-20260828T091350Z-1-001/CVD PROJECT DATA (FUNDUS+ECG)"
+  clinical_excel_path: "data/DATASET/data/CVD PROJECT DATA (FUNDUS+ECG)-20260828T091350Z-1-001/CVD PROJECT DATA (FUNDUS+ECG)/CVD PROJECT DATA (FUNDUS+ECG).xlsx"
+  dicom_root_dir: null  # Populated when DICOM files become available
+
+excel_columns:
+  patient_id: "Sl.No"
+  age: "Age"
+  gender: "Sex"
+  status: "Normal / Abnormal"
+
+mapping:
+  fundus_image_pattern: "*.JPG"
+  label_mapping:
+    "Normal": 0
+    "Abnormal": 1
+

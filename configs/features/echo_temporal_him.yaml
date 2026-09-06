@@ -1,0 +1,15 @@
+# Echo Temporal & Graph-HIM Calculation Configuration (Module 4 - ECHO ONLY)
+temporal:
+  interpolation_length: 50  # resamples all echo cine sequences to uniform frame length
+
+hvg:
+  graph_type: "horizontal"  # Horizontal Visibility Graph (HVG)
+  directed: false
+  weighted: false
+
+him_distance:
+  alpha_hamming: 1.0        # Weight for local Hamming distance
+  beta_ipsen_mikhailov: 1.0 # Weight for global spectral Ipsen-Mikhailov distance
+  gamma_lorentzian: 0.05    # Lorentzian half-width parameter for spectral density
+  reference_graph: "mean_healthy"  # Baseline reference graph against which HIM distance is computed
+

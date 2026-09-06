@@ -1,0 +1,29 @@
+# ICU Dataset Configuration (Phase 1 Target)
+name: "icu_cohort"
+patient_count: 16
+description: "ICU patients with paired Fundus images and Echocardiography DICOM files"
+
+paths:
+  icu_root_dir: "data/DATASET/data/CVD PROJECT DATA (FUNDUS+ECG)-20260828T091350Z-1-001/CVD PROJECT DATA (FUNDUS+ECG)/Included ICU patients"
+  clinical_excel_path: "data/DATASET/data/CVD PROJECT DATA (FUNDUS+ECG)-20260828T091350Z-1-001/CVD PROJECT DATA (FUNDUS+ECG)/Included ICU patients/ECG details of ICU patients for Fundus study.xlsx"
+  dicom_root_dir: "data/DATASET/data/DICOM-20260828T090718Z-1-004/DICOM/ECHO data sample/DICOM"
+  manifest_output: "data/processed/manifest.csv"
+  unmatched_output: "data/processed/unmatched.csv"
+  report_output: "outputs/reports/patient_matching_summary.txt"
+
+matching:
+  min_similarity: 90.0
+  ambiguity_margin: 3.0
+  use_manual_aliases: false # Change to true to resolve verified hospital spelling variants
+  manual_aliases:
+    "REVATHY": "REVATHI"
+    "ASHFIQUE MAHOOD": "ASHFAQUE"
+
+excel_columns:
+  header_row: 1
+  serial_no: "Serial No."
+  uhid: "UHID.No"
+  age: "Age (years)"
+  gender: "Gender"
+  status: "Status"
+  diagnosis: "Principle Diagnosis"

@@ -1,0 +1,7 @@
+# PCA Dimensionality Reduction Configuration (Module 6)
+method: "pca"
+variance_threshold: 0.95    # Retain components accounting for 95% variance
+whiten: false
+svd_solver: "auto"
+random_state: 42
+

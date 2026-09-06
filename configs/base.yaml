@@ -1,0 +1,20 @@
+# Base Project Configuration
+project_name: "Multimodal CVD Detection"
+random_seed: 42
+
+paths:
+  raw_data_dir: "data/DATASET/data"
+  interim_dir: "data/interim"
+  processed_dir: "data/processed"
+  features_dir: "data/features"
+  output_checkpoints: "outputs/checkpoints"
+  output_figures: "outputs/figures"
+  output_logs: "outputs/logs"
+  output_reports: "outputs/reports"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  save_to_file: true
+  log_filename: "pipeline_run.log"
+

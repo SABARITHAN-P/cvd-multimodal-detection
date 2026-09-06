@@ -1,0 +1,30 @@
+================================================
+          PATIENT MATCHING SUMMARY REPORT          
+================================================
+ICU Folders Found      : 16
+ECG PDFs Found         : 16
+Unique DICOM Patients  : 18
+------------------------------------------------
+Matched Patients       : 16
+Unmatched Patients     : 0
+Average Match Score    : 99.0%
+================================================
+
+MATCHED RECORDS DETAIL:
+------------------------------------------------
+[OK] SRM102  | INDRANI            -> INDRANI^^^^        | Score: 100.0% | Status: Matched
+[OK] SRM103  | GOVINDHAMMAL       -> GOVINTHAMMAL^^^^   | Score:  91.7% | Status: Matched
+[OK] SRM104  | REVATHY            -> REVATHI^^^^        | Score: 100.0% | Status: Matched
+[OK] SRM105  | SEKAR              -> MR.SEKAR^^^^       | Score: 100.0% | Status: Matched
+[OK] SRM106  | PONNAMBALAM        -> PONNAMBALAM^^^^    | Score: 100.0% | Status: Matched
+[OK] SRM107  | SANTHANAKUMAR      -> SANTHANAKUMAR^^^^  | Score: 100.0% | Status: Matched
+[OK] SRM108  | MUMTHAJ            -> MUMTHAJ^^^^        | Score: 100.0% | Status: Matched
+[OK] SRM109  | SARASU             -> MRS.SARASU^^^^     | Score: 100.0% | Status: Matched
+[OK] SRM110  | MUTHUVALAVAN       -> MUTHU VALLAVAN^^^^ | Score:  92.3% | Status: Matched
+[OK] SRM111  | RATHNA             -> RATHNA^^^^         | Score: 100.0% | Status: Matched
+[OK] SRM112  | SAKTHI             -> SAKTHI^^^^         | Score: 100.0% | Status: Matched
+[OK] SRM113  | ELUMALAI           -> ELUMALAI^^^^       | Score: 100.0% | Status: Matched
+[OK] SRM114  | GANESAN            -> GANESAN^^^^        | Score: 100.0% | Status: Matched
+[OK] SRM115  | SIVAKUMAR          -> SIVAKUMAR^^^^      | Score: 100.0% | Status: Matched
+[OK] SRM116  | VEERASAMY KRISHNAN -> VEERASAMY KRISHNAN  POST OP^^^^ | Score: 100.0% | Status: Matched
+[OK] SRM117  | ASHFIQUE MAHOOD    -> ASHFAQUE^^^^       | Score: 100.0% | Status: Matched

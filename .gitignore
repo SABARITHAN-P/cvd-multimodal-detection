@@ -1,20 +1,64 @@
-# Virtual Environment
+# =======================================================
+# Virtual Environments & Packages
+# =======================================================
 venv/
+env/
+ENV/
+.env
+*.egg-info/
+dist/
+build/
 
-# Python cache
-__pycache__/
+# =======================================================
+# Python Bytecode & Testing Cache
+# =======================================================
+**/__pycache__/
 *.py[cod]
+*.pyo
+*.pyd
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
 
-# Jupyter Notebook
-.ipynb_checkpoints/
-
-# VS Code workspace settings
-.vscode/settings.json
-
-# Operating System files
+# =======================================================
+# IDEs & System Files
+# =======================================================
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# Output folders (optional)
-outputs/
+# =======================================================
+# Jupyter Notebooks
+# =======================================================
+.ipynb_checkpoints/
+
+# =======================================================
+# Large Raw Datasets (Do NOT commit hospital files/DICOMs)
+# =======================================================
+data/DATASET/
+data/raw/
+data/interim/
+
+# =======================================================
+# Preprocessed Imaging & Video Frames (Thousands of files)
+# =======================================================
+data/processed/echo/
+data/processed/fundus/
+data/features/
+
+# Preserve lightweight manifest, matching logs, and audit reports
+!data/processed/manifest.csv
+!data/processed/unmatched.csv
+!data/processed/reports/
+!data/processed/reports/**
+
+# =======================================================
+# Model Checkpoints & Large Output Logs
+# =======================================================
+outputs/checkpoints/*.joblib
+outputs/checkpoints/*.pkl
+outputs/logs/*.log
 models/trained_models/

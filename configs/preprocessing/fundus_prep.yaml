@@ -1,0 +1,17 @@
+# Fundus Image Preprocessing Configuration (Module 1)
+crop:
+  enabled: true
+  method: "circular_roi"
+  threshold: 15
+  target_size: [512, 512]
+
+color:
+  isolate_green_channel: true
+
+enhancement:
+  method: "clahe"
+  clip_limit: 2.0
+  tile_grid_size: [8, 8]
+
+output_format: "png"
+

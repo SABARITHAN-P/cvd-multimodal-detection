@@ -1,0 +1,29 @@
+# Experiment 02: Fundus Only Unimodal Ablation
+experiment_name: "exp_02_icu_fundus_only_ablation"
+dataset: "icu"
+modalities: ["fundus"]
+
+preprocessing:
+  fundus: "configs/preprocessing/fundus_prep.yaml"
+
+features:
+  fundus: "configs/features/fundus_features.yaml"
+
+optimization:
+  active: "anova"
+  config: "configs/optimization/anova.yaml"
+
+classifiers:
+  - name: "decision_tree"
+    params: { max_depth: 3, random_state: 42 }
+  - name: "svm"
+    params: { kernel: "rbf", C: 1.0, probability: true, random_state: 42 }
+  - name: "random_forest"
+    params: { n_estimators: 50, max_depth: 3, random_state: 42 }
+  - name: "knn"
+    params: { n_neighbors: 3 }
+
+evaluation:
+  strategy: "loocv"
+  metrics: ["accuracy", "sensitivity", "specificity", "f1_score", "roc_auc"]
+
