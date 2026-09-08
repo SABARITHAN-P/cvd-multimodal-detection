@@ -1,7 +1,16 @@
 # Echo Frame-Level Feature Extraction Configuration (Module 3)
+# Echo Frame-Level Handcrafted Spatial Feature Extraction Configuration (Module 3)
 first_order_stats:
   enabled: true
   metrics: ["mean", "variance", "skewness", "kurtosis", "energy", "entropy"]
+  metrics:
+    - "mean"
+    - "variance"
+    - "std"
+    - "skewness"
+    - "kurtosis"
+    - "energy"
+    - "entropy"
 
 glcm_texture:
   enabled: true
@@ -10,3 +19,12 @@ glcm_texture:
   properties: ["contrast", "homogeneity", "energy", "correlation"]
   levels: 64  # quantized for efficient frame-by-frame computation
 
+  angles: [0.0, 1.5707963267948966] # 0, 90 degrees
+  levels: 64 # Quantized gray levels
+  properties:
+    - "contrast"
+    - "homogeneity"
+    - "energy"
+    - "correlation"
+    - "dissimilarity"
+    - "ASM"

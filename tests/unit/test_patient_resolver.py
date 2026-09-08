@@ -5,7 +5,7 @@ Tests name normalization, PDF string cleaning, and RapidFuzz matching rules.
 """
 
 import pytest
-from cvd_framework.data_ingestion.patient_echo_resolver import PatientEchoResolver
+from src.data_ingestion.patient_echo_resolver import PatientEchoResolver
 
 
 def test_clean_pdf_name_examples():
