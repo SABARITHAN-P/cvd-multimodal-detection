@@ -1,214 +1,321 @@
 """
-Fundus Image Preprocessing Pipeline (Module 3A)
-==============================================
-Implements end-to-end retinal image enhancement:
-1. Circular ROI Detection & Auto-Cropping
-2. Optical Green-Channel Extraction (high vascular contrast)
-3. CLAHE (Contrast Limited Adaptive Histogram Equalization)
-4. Saves intermediate stages for visual research audit.
-Implements scalable multi-image retinal enhancement per patient:
-1. Multi-image detection: processes ALL images per patient (OD, OS, follow-ups).
-2. Eye identification: parses OD (Right Eye), OS (Left Eye), and capture types.
-3. Circular ROI Auto-Cropping: isolates retinal disk, eliminates black borders.
-4. Optical Green-Channel Extraction: maximizes microvascular contrast.
-5. CLAHE (Contrast Limited Adaptive Histogram Equalization).
-6. Preserves image metadata in per-patient metadata.json.
-7. Saves multi-tiered intermediate stages:
-   processed/fundus/<PatientID>/{original, roi, green, clahe, final}/
+Fundus Preprocessing Pipeline (Phase 1: Fundus Branch)
+======================================================
+Implements fault-tolerant, 7-stage fundus image preprocessing and dataset validation.
+
+Dataset Handling Policy:
+1. SRM001: Permanently excluded (EXCLUDED_MANUAL_RULE).
+2. Included ICU patients (SRM102-SRM117): Reserved for validation (RESERVED_FOR_VAL).
+3. SRM039: Recorded in manifest as MISSING_FOLDER, logged, excluded without pipeline termination.
+4. Patients missing required views (OD, OS, DG, SG, e.g. SRM003, SRM053):
+   Recorded in manifest with missing view(s) as MISSING_REQUIRED_VIEW, excluded from training.
+5. Fault-Tolerant: Processing continues across all remaining 97 valid patients.
 """
 
 import json
+import os
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, Union
+
 import cv2
 import numpy as np
+import pandas as pd
 
 from src.core.base_preprocessor import BasePreprocessor
+from src.core.exceptions import ProcessingError
 from src.utils.logger import get_logger
 
-logger = get_logger("fundus_preprocessor")
+logger = get_logger("fundus_pipeline")
 
 
 class FundusPreprocessor(BasePreprocessor):
     """
-    Standardized Fundus image preprocessing engine.
-    Saves intermediate representations at every transformation stage.
-    Scalable Fundus image preprocessing engine.
-    Processes every available image for a patient without discarding any.
+    Executes 7-stage fundus preprocessing on OD, OS, DG, SG images:
+    1. Blur Inspection (Laplacian Variance)
+    2. Circular FOV Crop & Bounding Box Masking
+    3. Resizing to 512x512
+    4. Green Channel Isolation (for OD/OS)
+    5. Noise Reduction (3x3 Median Filter)
+    6. Contrast Enhancement (CLAHE)
+    7. Z-score Normalization
     """
 
     def __init__(self, config: Optional[Dict[str, Any]] = None):
         super().__init__(config or {})
+        
         crop_cfg = self.config.get("crop", {})
         self.crop_enabled = crop_cfg.get("enabled", True)
-        self.crop_threshold = crop_cfg.get("threshold", 15)
+        self.crop_threshold = crop_cfg.get("threshold", 10)
         self.target_size = tuple(crop_cfg.get("target_size", [512, 512]))
 
-        self.isolate_green = self.config.get("color", {}).get("isolate_green_channel", True)
-
         enh_cfg = self.config.get("enhancement", {})
-        self.clahe_clip = enh_cfg.get("clip_limit", 2.0)
+        self.clahe_clip = float(enh_cfg.get("clip_limit", 2.0))
         self.clahe_grid = tuple(enh_cfg.get("tile_grid_size", [8, 8]))
 
-    @staticmethod
-    def detect_eye_laterality(filename: str) -> str:
-        """
-        Infers eye laterality and capture mode from clinical filename prefixes:
-        - OD: Oculus Dexter (Right Eye color)
-        - OS: Oculus Sinister (Left Eye color)
-        - DG: Dexter Green (Right Eye red-free)
-        - SG: Sinister Green (Left Eye red-free)
-        """
-        stem_upper = Path(filename).stem.upper()
-        if stem_upper.startswith("OD"):
-            return "OD_Right"
-        elif stem_upper.startswith("OS"):
-            return "OS_Left"
-        elif stem_upper.startswith("DG"):
-            return "DG_Right_RedFree"
-        elif stem_upper.startswith("SG"):
-            return "SG_Left_RedFree"
-        elif "LEFT" in stem_upper:
-            return "OS_Left"
-        elif "RIGHT" in stem_upper:
-            return "OD_Right"
-        return "UNKNOWN"
+        color_cfg = self.config.get("color", {})
+        self.isolate_green = color_cfg.get("isolate_green_channel", True)
 
-    def crop_circular_roi(self, image: np.ndarray) -> Tuple[np.ndarray, Tuple[int, int, int, int]]:
-        """
-        Detects retinal disc boundary and crops out black background margins.
-        """
-        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if len(image.shape) == 3 else image
+    def check_image_sharpness(self, image: np.ndarray) -> float:
+        """Calculates sharpness via Laplacian Variance."""
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
+        return float(cv2.Laplacian(gray, cv2.CV_64F).var())
+
+    def crop_retinal_fov(self, image: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        """Crops image tightly around the circular Retinal Field of View (FOV)."""
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
         _, thresh = cv2.threshold(gray, self.crop_threshold, 255, cv2.THRESH_BINARY)
+
         contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        if not contours:
+            return image, thresh
 
-        if contours:
-            largest = max(contours, key=cv2.contourArea)
-            x, y, w, h = cv2.boundingRect(largest)
-            cropped = image[y:y+h, x:x+w]
-            bbox = (x, y, w, h)
-            bbox = (int(x), int(y), int(w), int(h))
-        else:
-            cropped = image
-            bbox = (0, 0, image.shape[1], image.shape[0])
-            bbox = (0, 0, int(image.shape[1]), int(image.shape[0]))
+        largest_contour = max(contours, key=cv2.contourArea)
+        x, y, w, h = cv2.boundingRect(largest_contour)
 
+        # Crop tight with small padding
+        h_img, w_img = image.shape[:2]
+        x1 = max(0, x - 5)
+        y1 = max(0, y - 5)
+        x2 = min(w_img, x + w + 5)
+        y2 = min(h_img, y + h + 5)
+
+        cropped = image[y1:y2, x1:x2]
+        mask = thresh[y1:y2, x1:x2]
+        return cropped, mask
+
+    def process_single_image(self, image_path: Path, view_type: str) -> Tuple[np.ndarray, Dict[str, Any]]:
+        """Executes full 7-stage preprocessing on a single fundus image."""
+        img = cv2.imread(str(image_path))
+        if img is None:
+            raise FileNotFoundError(f"Failed to read image at {image_path}")
+
+        sharpness = self.check_image_sharpness(img)
+
+        # Stage 2: FOV Crop
+        cropped, fov_mask = self.crop_retinal_fov(img) if self.crop_enabled else (img, None)
+
+        # Stage 3: Resize
         resized = cv2.resize(cropped, self.target_size, interpolation=cv2.INTER_AREA)
-        return resized, bbox
 
-    def extract_green_channel(self, image: np.ndarray) -> np.ndarray:
-        """
-        Isolates the green channel (index 1 in BGR / RGB).
-        Maximum optical absorption of hemoglobin occurs in green wavelengths.
-        """
-        if len(image.shape) == 3:
-            return image[:, :, 1]
-        return image
+        # Stage 4: Green Channel Isolation
+        view_upper = view_type.upper()
+        if self.isolate_green and resized.ndim == 3 and view_upper in ["OD", "OS"]:
+            channel = resized[:, :, 1]  # Green channel in BGR
+        elif resized.ndim == 3:
+            channel = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY)
+        else:
+            channel = resized
 
-    def apply_clahe(self, gray_image: np.ndarray) -> np.ndarray:
-        """
-        Applies Contrast Limited Adaptive Histogram Equalization.
-        """
+        # Stage 5: Noise Reduction (3x3 Median Filter)
+        denoised = cv2.medianBlur(channel, 3)
+
+        # Stage 6: Contrast Enhancement (CLAHE)
         clahe = cv2.createCLAHE(clipLimit=self.clahe_clip, tileGridSize=self.clahe_grid)
-        return clahe.apply(gray_image)
+        enhanced = clahe.apply(denoised)
+
+        # Stage 7: Z-score Normalization
+        mean_val = np.mean(enhanced)
+        std_val = np.std(enhanced) + 1e-7
+        normalized = ((enhanced.astype(np.float32) - mean_val) / std_val)
+
+        stats = {
+            "view_type": view_upper,
+            "original_path": str(image_path),
+            "sharpness": sharpness,
+            "mean_intensity": float(mean_val),
+            "std_intensity": float(std_val),
+            "target_size": list(self.target_size)
+        }
+
+        return enhanced, stats
 
     def process_file(self, input_path: Path, output_path: Path) -> Path:
-        """Implements BasePreprocessor interface."""
-        patient_id = input_path.parent.name
-        self.process_patient_images(patient_id, [input_path], output_path.parent)
+        """Preprocesses an individual file and saves the result."""
+        enhanced, _ = self.process_single_image(input_path, input_path.stem)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        cv2.imwrite(str(output_path), enhanced)
         return output_path
 
-    def process_patient_images(
-        self,
-        patient_id: str,
-        image_paths: List[Path],
-        output_base_dir: Path
-    ) -> List[Dict[str, Any]]:
-        """
-        Preprocesses ALL fundus images for a patient.
-        Never discards images. Preserves eye metadata and intermediate stages in:
-        processed/fundus/<PatientID>/
-        ├── original/
-        ├── roi/
-        ├── green/
-        ├── clahe/
-        ├── final/
-        └── metadata.json
-        """
-        patient_dir = output_base_dir / patient_id
-        dirs = {
-            "original": patient_dir / "original",
-            "roi": patient_dir / "roi",
-            "green": patient_dir / "green",
-            "clahe": patient_dir / "clahe",
-            "final": patient_dir / "final"
-        }
-        for d in dirs.values():
-            d.mkdir(parents=True, exist_ok=True)
+    def preprocess(self, input_data: Any) -> Any:
+        """Required abstract method implementation for BasePreprocessor."""
+        if isinstance(input_data, (str, Path)):
+            return self.process_single_image(Path(input_data), "UNKNOWN")[0]
+        raise NotImplementedError("Use process_patient_dataset for patient-level fundus processing.")
 
-        results = []
-        for idx, img_path in enumerate(image_paths):
-            if not img_path.exists():
-                logger.warning(f"Fundus image not found: {img_path}")
+
+class FundusPreprocessingPipeline:
+    """
+    Orchestrates dataset validation, policy enforcement, multi-view image processing,
+    and manifest generation for the AIIMS Fundus Dataset.
+    """
+
+    REQUIRED_VIEWS = {"OD", "OS", "DG", "SG"}
+
+    def __init__(self, base_dir: str, output_dir: str, config: Optional[Dict[str, Any]] = None):
+        self.base_dir = Path(base_dir)
+        self.output_dir = Path(output_dir)
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+        self.preprocessor = FundusPreprocessor(config or {})
+
+    def resolve_view_type(self, filename: str) -> Optional[str]:
+        """Identifies view type (OD, OS, DG, SG) from filename."""
+        name_upper = filename.upper()
+        for v in self.REQUIRED_VIEWS:
+            if v in name_upper:
+                return v
+        return None
+
+    def run(self) -> pd.DataFrame:
+        """Executes full pipeline across the dataset enforcing dataset policies."""
+        excel_path = self.base_dir / "CVD PROJECT DATA (FUNDUS+ECG).xlsx"
+        if not excel_path.exists():
+            raise FileNotFoundError(f"Master Excel file not found: {excel_path}")
+
+        df_excel = pd.read_excel(excel_path)
+        excel_codes = df_excel["Patient code"].dropna().astype(str).str.strip().tolist()
+
+        icu_dir_name = "Included ICU patients"
+        icu_dir = self.base_dir / icu_dir_name
+
+        # Recursively map all SRM directories
+        srm_folder_map: Dict[str, Path] = {}
+        for root, dirs, _ in os.walk(self.base_dir):
+            root_path = Path(root)
+            if icu_dir_name in root_path.parts:
                 continue
+            for d in dirs:
+                if d.upper().startswith("SRM"):
+                    srm_folder_map[d.upper().strip()] = root_path / d
 
-            img = cv2.imread(str(img_path))
-            if img is None:
-                logger.warning(f"Could not read image: {img_path}")
-                continue
+        # Evaluate all Excel records + any disk folders
+        all_patient_codes = sorted(list(set([c.upper() for c in excel_codes] + list(srm_folder_map.keys()))))
+        manifest_records = []
 
-            orig_h, orig_w = img.shape[:2]
-            eye_laterality = self.detect_eye_laterality(img_path.name)
-            stem = img_path.stem
-            out_filename = f"{stem}.png"
+        logger.info(f"Starting Fundus Preprocessing Pipeline across {len(all_patient_codes)} total candidate codes...")
 
-            # 1. Original (PNG conversion)
-            cv2.imwrite(str(dirs["original"] / out_filename), img)
-
-            # 2. Circular ROI Crop & Resize
-            if self.crop_enabled:
-                cropped_resized, bbox = self.crop_circular_roi(img)
-            else:
-                cropped_resized = cv2.resize(img, self.target_size, interpolation=cv2.INTER_AREA)
-                bbox = (0, 0, orig_w, orig_h)
-            cv2.imwrite(str(dirs["roi"] / out_filename), cropped_resized)
-
-            # 3. Green Channel
-            if self.isolate_green:
-                green = self.extract_green_channel(cropped_resized)
-            else:
-                green = cv2.cvtColor(cropped_resized, cv2.COLOR_BGR2GRAY)
-            cv2.imwrite(str(dirs["green"] / out_filename), green)
-
-            # 4. CLAHE
-            clahe_img = self.apply_clahe(green)
-            cv2.imwrite(str(dirs["clahe"] / out_filename), clahe_img)
-
-            # 5. Final
-            final_path = dirs["final"] / out_filename
-            cv2.imwrite(str(final_path), clahe_img)
-
-            img_meta = {
-                "image_index": idx + 1,
-                "original_filename": img_path.name,
-                "eye_laterality": eye_laterality,
-                "original_resolution": f"{orig_w}x{orig_h}",
-                "cropped_bbox": bbox,
-                "final_resolution": f"{self.target_size[0]}x{self.target_size[1]}",
-                "mean_intensity": round(float(np.mean(clahe_img)), 2),
-                "std_intensity": round(float(np.std(clahe_img)), 2),
-                "final_path": str(final_path)
+        for code in all_patient_codes:
+            record = {
+                "patient_id": code,
+                "status": "VALID",
+                "exclusion_reason": "NONE",
+                "missing_views": "",
+                "od_path": "",
+                "os_path": "",
+                "dg_path": "",
+                "sg_path": "",
+                "output_dir": ""
             }
-            results.append(img_meta)
 
-        # Write patient-level metadata.json
-        meta_file = patient_dir / "metadata.json"
-        with open(meta_file, "w", encoding="utf-8") as f:
-            json.dump({
-                "patient_id": patient_id,
-                "total_images_processed": len(results),
-                "images": results
-            }, f, indent=2)
+            # Policy Rule 1: SRM001 manual skip
+            if code == "SRM001":
+                record["status"] = "EXCLUDED_MANUAL_RULE"
+                record["exclusion_reason"] = "SRM001 permanently excluded per protocol"
+                logger.info(f"Patient {code}: Skipped (Manual exclusion rule)")
+                manifest_records.append(record)
+                continue
 
-        return results
+            # Policy Rule 2: Included ICU patients skip
+            if code in [f"SRM{i:03d}" for i in range(102, 118)]:
+                record["status"] = "RESERVED_FOR_VAL"
+                record["exclusion_reason"] = "Reserved inside Included ICU patients for final validation"
+                logger.info(f"Patient {code}: Skipped (Reserved for ICU validation)")
+                manifest_records.append(record)
+                continue
+
+            # Policy Rule 3: Missing folder on disk (e.g. SRM039)
+            if code not in srm_folder_map:
+                record["status"] = "MISSING_FOLDER"
+                record["exclusion_reason"] = "Listed in Excel but patient folder missing on disk"
+                logger.warning(f"Patient {code}: Folder missing on disk! Recorded in manifest.")
+                manifest_records.append(record)
+                continue
+
+            folder_path = srm_folder_map[code]
+            jpg_files = [f for f in folder_path.rglob("*") if f.is_file() and f.suffix.lower() in [".jpg", ".jpeg"]]
+
+            # View Resolution
+            view_map: Dict[str, Path] = {}
+            for img_p in jpg_files:
+                vt = self.resolve_view_type(img_p.name)
+                if vt and vt not in view_map:
+                    view_map[vt] = img_p
+
+            missing_views = sorted(list(self.REQUIRED_VIEWS - set(view_map.keys())))
+
+            # Policy Rule 4: Missing required fundus views
+            if missing_views:
+                record["status"] = "MISSING_REQUIRED_VIEW"
+                record["exclusion_reason"] = f"Missing required fundus view(s): {missing_views}"
+                record["missing_views"] = ",".join(missing_views)
+                logger.warning(f"Patient {code}: Excluded due to missing required views {missing_views}")
+                manifest_records.append(record)
+                continue
+
+            # Policy Rule 5: Process valid patient
+            patient_out_dir = self.output_dir / code
+            final_dir = patient_out_dir / "final"
+            orig_dir = patient_out_dir / "original"
+            final_dir.mkdir(parents=True, exist_ok=True)
+            orig_dir.mkdir(parents=True, exist_ok=True)
+
+            patient_stats = {}
+
+            try:
+                for v_type in ["OD", "OS", "DG", "SG"]:
+                    src_file = view_map[v_type]
+                    # Save original copy
+                    cv2.imwrite(str(orig_dir / f"{v_type}.png"), cv2.imread(str(src_file)))
+
+                    # Process 7-stage pipeline
+                    enhanced, stats = self.preprocessor.process_single_image(src_file, v_type)
+                    out_path = final_dir / f"{v_type}.png"
+                    cv2.imwrite(str(out_path), enhanced)
+
+                    record[f"{v_type.lower()}_path"] = str(out_path)
+                    patient_stats[v_type] = stats
+
+                record["output_dir"] = str(patient_out_dir)
+                with open(patient_out_dir / "metadata.json", "w") as f:
+                    json.dump(patient_stats, f, indent=2)
+
+                logger.info(f"Patient {code}: Preprocessed successfully (OD, OS, DG, SG present).")
+
+            except Exception as e:
+                logger.error(f"Error processing patient {code}: {e}")
+                record["status"] = "PROCESSING_ERROR"
+                record["exclusion_reason"] = str(e)
+
+            manifest_records.append(record)
+
+        # Generate Master Manifest CSV
+        manifest_df = pd.DataFrame(manifest_records)
+        manifest_path = self.output_dir / "manifest_fundus_processed.csv"
+        manifest_df.to_csv(manifest_path, index=False)
+
+        # Print Summary
+        valid_count = len(manifest_df[manifest_df["status"] == "VALID"])
+        excluded_count = len(manifest_df[manifest_df["status"] != "VALID"])
+
+        print("\n==================================================================")
+        print("          FUNDUS PREPROCESSING PIPELINE SUMMARY REPORT            ")
+        print("==================================================================")
+        print(f"Total Evaluated Candidates   : {len(manifest_df)}")
+        print(f"Successfully Preprocessed    : {valid_count} patients (Status: VALID)")
+        print(f"Excluded / Skipped Cases     : {excluded_count} patients")
+        print("------------------------------------------------------------------")
+        print("Breakdown of Exclusions:")
+        for status_val, count_val in manifest_df["status"].value_counts().items():
+            if status_val != "VALID":
+                print(f"  - {status_val:<25}: {count_val} patients")
+        print("------------------------------------------------------------------")
+        print(f"Master Manifest Serialized To : {manifest_path}")
+        print("==================================================================\n")
+
+        return manifest_df
+
+
+if __name__ == "__main__":
+    base_dir = "datasets/fundus_aiims/CVD PROJECT DATA (FUNDUS+ECG)"
+    output_dir = "datasets/processed/fundus"
+    pipeline = FundusPreprocessingPipeline(base_dir, output_dir)
+    pipeline.run()

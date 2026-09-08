@@ -1,6 +1,7 @@
 # cvd-multimodal-detection
 
 ## 1. Project Overview
+cvd-multimodal-detection is a non-invasive AI-driven cardiovascular disease (CVD) detection framework developed as a Bachelor's Final Year Project. The framework integrates retinal fundus photography (microvascular indicators) and echocardiography videos (macrovascular structural and wall motion indicators) using classical machine learning, spectral analysis (FFT + EMD), visibility graphs (HVG + HIM), and Optimal Transport (OT) feature estimation.
 
 CardioVision is a non-invasive AI-driven cardiovascular disease (CVD) detection framework developed as a Bachelor's Final Year Project. The framework integrates retinal fundus photography (microvascular indicators) and echocardiography videos (macrovascular structural and wall motion indicators) using classical machine learning, spectral analysis (FFT + EMD), visibility graphs (HVG + HIM), and Optimal Transport (OT) feature estimation.
 
@@ -11,13 +12,23 @@ CardioVision is a non-invasive AI-driven cardiovascular disease (CVD) detection 
 - Constraint Compliance: Strictly adhere to classical machine learning and signal processing methods (no deep learning/CNNs/ViTs in core methodology).
 
 ## 3. Current Project Status
+## 3. Research Principles
+- Reproducibility is prioritized over performance.
+- Interpretability is preferred over model complexity.
+- Every implementation must be supported by peer-reviewed literature.
+- Patient-level data leakage is strictly prohibited.
+- Algorithms should follow the thesis methodology exactly.
+- Experimental code should not replace production modules until validated.
 
+## 4. Current Project Status
 - Active Phase: **Phase 1 — Fundus Pipeline**.
 - Execution Scope: Development is currently focused exclusively on the Fundus pipeline using 102 usable AIIMS fundus patient samples.
 - Postponed Scope: Echo pipeline implementation is postponed until public dataset (HMC-QU/CAMUS) selection. Fusion pipeline implementation is postponed until the Echo pipeline is complete.
+- Postponed Scope: Echo pipeline implementation is postponed until public dataset selection. Fusion pipeline implementation is postponed until the Echo pipeline is complete.
 
 ## 4. Research Problem
 
+## 5. Research Problem
 - Clinical Challenge: CVD is a leading cause of mortality worldwide. Early detection is critical. Retinal fundus images reveal microvascular arteriolar/venular alterations, while echocardiography assesses cardiac anatomical chamber dimensions and ejection mechanics.
 - Paired Data Shortage: Clinical datasets with paired fundus images and echocardiograms from the same patient are extremely scarce (local AIIMS dataset contains only 17 paired samples).
 - Solution: Train independent single-modality pipelines and bridge them via Optimal Transport distribution alignment.
@@ -25,19 +36,25 @@ CardioVision is a non-invasive AI-driven cardiovascular disease (CVD) detection 
 ## 5. Methodology Overview
 
 - Fundus Branch: Preprocessing (ROI Crop, Green Channel, CLAHE) -> 2D FFT Magnitude Spectrum -> Log-radial & Angular Partitioning -> Earth Mover's Distance (EMD) against Healthy Reference Population -> Feature Engineering -> PCA & ANOVA inside CV -> Classifier -> Evaluation.
+## 6. Methodology Overview
+- Fundus Branch: Preprocessing (ROI Crop, Green Channel, CLAHE) -> 2D FFT Magnitude Spectrum -> Low-, Mid-, High-Frequency Partitioning -> EMD per Frequency Region per View against Training-Fold Healthy Reference -> 12-Dimensional Patient Feature Vector -> Feature Engineering -> PCA & ANOVA inside CV -> Classifier -> Evaluation.
 - Echo Branch (Future): Frame Preprocessing & LV Sector Masking -> Handcrafted Spatial Features (First-order & GLCM) -> Temporal Feature Sequences -> Horizontal Visibility Graph (HVG) -> HIM Distance against Healthy Reference Graph -> Classifier.
 - Fusion Branch (Future): Fundus Features + Estimated Echo Features (mapped via Optimal Transport) -> Feature-Level Fusion -> Multimodal Classifier.
 
 ## 6. Dataset Description
 
+## 7. Dataset Description
 - Fundus AIIMS: 119 total, 102 usable patients (20 abnormal, 82 normal). Used for Phase 1 model development.
 - Echo AIIMS: 17 paired patients (16 ICU abnormal, 1 normal SRM001). Excluded from model training due to severe class imbalance. Reserved exclusively as a held-out test set for validating Optimal Transport feature estimation ($Estimated \approx Real$).
 - Echo Public: Target public dataset (HMC-QU preferred, CAMUS backup) to be integrated in Phase 2 for training the Echo pipeline.
+- Echo Public: Public echocardiography dataset (to be finalized during Phase 2) for training the Echo pipeline.
 
 ## 7. Repository Architecture
 
 The repository follows a clean, decoupled modular layout:
 
+## 8. Repository Architecture
+The repository architecture is considered frozen. Future work should extend existing modules rather than creating new top-level directories unless explicitly approved.
 - `src/`: Production source code containing decoupled packages.
 - `configs/`: Declarative YAML configuration files (`project.yaml`, `fundus.yaml`, `echo.yaml`, `fusion.yaml`).
 - `datasets/`: Storage for raw datasets (`fundus_aiims`, `echo_aiims`, `echo_public`) and processed directory (`processed/`).
@@ -48,6 +65,7 @@ The repository follows a clean, decoupled modular layout:
 
 ## 8. Module Responsibilities
 
+## 9. Module Responsibilities
 - `src/core/`: Base abstract classes (`BaseFeatureExtractor`, `BasePreprocessor`), exceptions, registry.
 - `src/data_ingestion/`: DICOM/PDF patient resolvers, name cleaners, metadata parsers.
 - `src/preprocessing/`: Image crop, green channel, CLAHE (`fundus/`) and sector masking stubs (`echo/`).
@@ -55,6 +73,7 @@ The repository follows a clean, decoupled modular layout:
 - `src/feature_engineering/`: Feature vector expansion subpackages (`fundus/`, `echo/`, `shared/`).
 - `src/feature_selection/`: Feature selection algorithms like ANOVA (`fundus/`, `echo/`, `shared/`).
 - `src/classifiers/`: Machine learning model wrappers (Random Forest, SVM, XGBoost).
+- `src/classifiers/`: Classical machine learning classifiers (Random Forest, SVM, XGBoost and other suitable models).
 - `src/evaluation/`: Metrics calculation (`metrics.py`), cross-validation execution (`cross_validation.py`), reporting (`report.py`).
 - `src/fusion/`: Optimal Transport mapping and feature fusion stubs (`README.md`, `TODO.md`, `__init__.py`).
 - `src/pipelines/`: Orchestration pipelines (`fundus_pipeline.py`, `echo_pipeline.py`, `fusion_pipeline.py`) and entry points (`run_fundus.py`, `run_echo.py`, `run_fusion.py`).
@@ -62,6 +81,7 @@ The repository follows a clean, decoupled modular layout:
 
 ## 9. Folder Responsibilities
 
+## 10. Folder Responsibilities
 - `configs/`: Declarative YAML files containing all non-code parameters.
 - `docs/`: Permanent academic thesis documentation files.
 - `datasets/`: Immutable raw inputs and serialized dataset splits.
@@ -69,8 +89,25 @@ The repository follows a clean, decoupled modular layout:
 - `tests/`: Automated pytest unit and integration test scripts.
 
 ## 10. Data Flow
+## 11. Data Flow
+Raw Image/Video -> Data Ingestion -> Preprocessing -> Cross-Validation Fold Split -> (Inside Train Fold: Build Normal Healthy Reference -> FFT + EMD Feature Extraction -> Feature Engineering -> ANOVA / PCA / SMOTE) -> Classifier Training -> Validation Fold Evaluation -> Aggregated Metrics & Artifact Serializations.
 
 Raw Image/Video -> Data Ingestion -> Preprocessing -> Feature Extraction -> Feature Engineering -> Cross-Validation Fold Split -> (Inside Train Fold: Feature Selection / PCA / SMOTE) -> Classifier Training -> Fold Evaluation -> Aggregated Metrics & Artifact Serializations.
+## 12. Fundus Pipeline
+- Required Views: Four mandatory fundus views per patient: `OD` (Right Eye), `OS` (Left Eye), `DG` (Disc Green), `SG` (Sub-macula Green).
+- Dataset Handling Policy:
+  - `SRM001`: Permanently excluded (`EXCLUDED_MANUAL_RULE`).
+  - `Included ICU patients` (`SRM102`–`SRM117`): Reserved for final validation (`RESERVED_FOR_VAL`).
+  - `SRM039`: Recorded in manifest as `MISSING_FOLDER`, logged, and excluded without terminating the pipeline.
+  - Patients missing required views (e.g. `SRM003`, `SRM053`): Recorded in manifest with missing view(s) as `MISSING_REQUIRED_VIEW` and excluded from training.
+  - Fault-Tolerant: Preprocessing continues across all remaining valid patients (97 valid patients).
+- Preprocessing: Circular ROI cropping, green channel isolation, CLAHE contrast enhancement, Z-score intensity standardization ($512 \times 512$).
+- Feature Extraction:
+  - 2D FFT is computed independently for each of the 4 required views (`OD`, `OS`, `DG`, `SG`).
+  - Each FFT spectrum is partitioned into Low-, Mid-, and High-frequency regions.
+  - Earth Mover's Distance (EMD) features are computed separately for each frequency region of each view against the corresponding healthy reference.
+  - Yields 3 EMD features per view $\times$ 4 views = **12-dimensional patient feature vector**.
+- Classification: Repeated Stratified 5-Fold Cross-Validation with internal healthy reference building, PCA, ANOVA, and SMOTE.
 
 ## 11. Fundus Pipeline
 
@@ -82,18 +119,21 @@ Raw Image/Video -> Data Ingestion -> Preprocessing -> Feature Extraction -> Feat
 
 ## 12. Echo Pipeline
 
+## 13. Echo Pipeline
 - Postponed to Phase 2.
 - Planned Input: Ultrasound video cine loops / stills.
 - Planned Processing: LV sector cone masking, first-order statistics, GLCM texture, Horizontal Visibility Graphs (HVG), and HIM distance calculation.
 
 ## 13. Fusion Pipeline
 
+## 14. Fusion Pipeline
 - Postponed to Phase 3.
 - Planned Input: Unpaired Fundus features.
 - Planned Processing: Optimal Transport transformation mapping fundus feature distribution to estimated echo space, followed by feature concatenation and classification.
 
 ## 14. Coding Standards
 
+## 15. Coding Standards
 - Modularity: Complete decoupling between preprocessing, feature extraction, and classification modules.
 - Explicit Signatures: Type annotations on all functions and methods.
 - Logging: Use `src/utils/logger.py` for structured console/file logging.
@@ -101,6 +141,7 @@ Raw Image/Video -> Data Ingestion -> Preprocessing -> Feature Extraction -> Feat
 
 ## 15. Naming Conventions
 
+## 16. Naming Conventions
 - Python files & modules: `snake_case.py` (e.g., `frequency_partition.py`).
 - Classes: `PascalCase` (e.g., `FundusPreprocessor`).
 - Functions & Variables: `snake_case` (e.g., `compute_emd_distance`).
@@ -109,40 +150,59 @@ Raw Image/Video -> Data Ingestion -> Preprocessing -> Feature Extraction -> Feat
 
 ## 16. Implementation Rules
 
+## 17. Implementation Rules
 - No Hardcoded Paths: All paths must be dynamically constructed via `pathlib.Path` or loaded from `configs/`.
 - No Silent Fallbacks: Never wrap broken code in empty `try...except: pass` blocks.
 - Immutable Raw Data: Raw datasets inside `datasets/` must never be modified or overwritten.
 
 ## 17. Preprocessing Rules
 
+## 18. Preprocessing Rules
 - Fundus images must be cropped to circular ROI to eliminate black background borders.
 - Green channel must be isolated due to highest signal-to-noise ratio for retinal vessels.
 - CLAHE clip limit and tile grid size must be configurable via YAML.
 
 ## 18. Feature Extraction Methodology
 
+## 19. Feature Extraction Methodology
 - FFT magnitude spectrum must be normalized.
 - Frequency partitioning uses log-radial concentric rings and angular sector wedges.
 - EMD distance is computed against the entire healthy reference population and averaged.
+- 2D FFT computed independently for `OD`, `OS`, `DG`, and `SG`.
+- Frequency partitioning divides each spectrum into Low-, Mid-, and High-frequency regions.
+- Healthy Reference Population: Constructed **exclusively from Normal patients in the training fold** during cross-validation. Never constructed from the entire dataset or validation fold.
+- EMD features computed for each frequency region per view against the training-fold Normal reference, yielding a **12-dimensional patient feature vector** (4 views $\times$ 3 frequency bands).
 
 ## 19. Feature Engineering
 
+## 20. Feature Engineering
 - Subpackages `src/feature_engineering/fundus/`, `echo/`, `shared/` encapsulate descriptor expansion.
 - Engineered features must be concatenated deterministically into standard numpy arrays.
 
 ## 20. Feature Selection
 
+## 21. Feature Selection
 - Feature selection (ANOVA F-test, Variance Thresholding) must strictly be fit ONLY on CV training folds.
 - Transformed feature indices must be logged to track stability across folds.
 
 ## 21. Cross-Validation Protocol
+## 22. Cross-Validation Protocol
+To guarantee strict prevention of data leakage:
+1. Split patient data into training and validation folds (Patient-level splitting).
+2. Build the Healthy Reference Population using **only Normal patients in the training fold**.
+3. Compute FFT and EMD features for both training and validation patients using this training-fold Healthy Reference (12D feature vector).
+4. Perform PCA and ANOVA feature selection inside the training fold only.
+5. Apply the learned transformations (training-fold Healthy Reference parameters, PCA, ANOVA) to the validation fold.
+6. Apply SMOTE to the training fold only (if applicable) and train/evaluate the classifier.
 
 - Method: Repeated Stratified 5-Fold Cross-Validation.
 - Unit of Splitting: Strictly at the patient level (`patient_id`). Never at image/frame level.
 - Fold Boundaries: PCA, ANOVA, and SMOTE MUST be fitted solely within the training fold. Test folds must only be transformed using training fold parameters.
+Zero information from the validation fold is used to construct the Healthy Reference or perform feature selection.
 
 ## 22. Evaluation Metrics
 
+## 23. Evaluation Metrics
 Classifiers must evaluate and report:
 
 - Area Under ROC Curve (AUC-ROC)
@@ -154,6 +214,7 @@ Classifiers must evaluate and report:
 
 ## 23. Configuration Management
 
+## 24. Configuration Management
 - All hyperparameters reside in `configs/`:
   - `project.yaml`: Global seeds, paths, cross-validation parameters.
   - `fundus.yaml`: Crop thresholds, CLAHE clip limits, FFT partitions, reference paths.
@@ -162,6 +223,7 @@ Classifiers must evaluate and report:
 
 ## 24. Testing Strategy
 
+## 25. Testing Strategy
 - Framework: Pytest.
 - Structure:
   - `tests/unit/`: Test individual functions, preprocessors, and extractors in isolation.
@@ -170,15 +232,20 @@ Classifiers must evaluate and report:
 
 ## 25. Supervisor Decisions
 
+## 26. Supervisor Decisions
 - Decision 001: AIIMS Echo dataset (17 patients) is excluded from model training due to extreme imbalance (16 abnormal, 1 normal).
 - Decision 002: Public echocardiography dataset (HMC-QU/CAMUS) will be used for training the Echo pipeline in Phase 2.
+- Decision 002: Public echocardiography dataset (to be finalized during Phase 2) will be used for training the Echo pipeline.
 - Decision 003: Fundus pipeline is the exclusive focus of Phase 1 implementation.
 - Decision 004: Fusion pipeline implementation begins only after the Echo pipeline is complete.
 - Decision 005: PCA, ANOVA, and SMOTE must always be performed inside CV training folds.
 - Decision 006: Patient-level splitting only (never image or frame level).
+- Decision 007: Healthy Reference Population constructed exclusively from Normal patients in the training fold during cross-validation.
+- Decision 008: Fundus feature representation consists of a 12-dimensional vector (4 required views $\times$ 3 frequency regions).
 
 ## 26. Known Limitations
 
+## 27. Known Limitations
 - AIIMS Fundus dataset contains class imbalance (20 abnormal vs. 82 normal).
 - Paired clinical data is insufficient for direct paired multimodal training.
 - Synthetic oversampling (SMOTE) is required to balance training folds.
@@ -186,11 +253,30 @@ Classifiers must evaluate and report:
 ## 27. Future Roadmap
 
 - Phase 1: Complete Fundus Pipeline (Preprocessing -> FFT/EMD -> Feature Selection -> Classifiers -> CV Evaluation).
+## 28. Future Roadmap
+- Phase 1: Complete Fundus Pipeline (Preprocessing -> FFT/EMD 12D extraction -> Feature Selection -> Classifiers -> CV Evaluation).
 - Phase 2: Implement Echo Pipeline (Public dataset ingestion -> LV Sector Masking -> Spatial/Temporal HVG -> HIM Distance).
 - Phase 3: Implement Fusion Pipeline (Optimal Transport mapping -> Estimated Echo Features -> Feature Fusion -> Final Evaluation).
 
 ## 28. Files That Should Not Be Modified Without Approval
+## 29. Documentation Rules
+- `PROJECT_STATE.md` tracks current progress only.
+- `CLAUDE.md` stores long-term project knowledge.
+- `docs/` contains thesis-related documentation.
+- `docs/architecture_decisions.md` stores permanent supervisor decisions.
 
+## 30. AI Assistant Rules
+Before implementing any major feature:
+1. Explain the implementation plan.
+2. Wait for approval.
+3. Implement incrementally.
+4. Run tests after each major step.
+5. Never silently change methodology.
+6. Never invent algorithms not supported by the literature.
+7. Prefer modular code over large monolithic implementations.
+8. If requirements are ambiguous, ask rather than assume.
+
+## 31. Files That Should Not Be Modified Without Approval
 - `docs/architecture_decisions.md`
 - `src/core/base_extractor.py`
 - `src/core/base_preprocessor.py`

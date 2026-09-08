@@ -1,21 +1,22 @@
-﻿"""
-Unit Tests for Preprocessing Pipelines (Module 3A, 3B, 3C)
-==========================================================
-Tests Fundus circular cropping, green channel isolation, CLAHE.
+"""
+Unit Tests for Fundus Preprocessing Pipeline
+============================================
+Tests Fundus circular cropping, green channel isolation, CLAHE contrast enhancement,
+and 7-stage single image processing.
 """
 
 from pathlib import Path
+import cv2
 import numpy as np
 import pytest
 
 from src.preprocessing.fundus.fundus_pipeline import FundusPreprocessor
 
-def test_fundus_preprocessor_multi_image(synthetic_fundus_image, tmp_path):
-    import cv2
-    img1 = tmp_path / "OD_test1.jpg"
-    img2 = tmp_path / "OS_test2.jpg"
-    cv2.imwrite(str(img1), synthetic_fundus_image)
-    cv2.imwrite(str(img2), synthetic_fundus_image)
+
+def test_fundus_preprocessor_single_image(synthetic_fundus_image, tmp_path):
+    """Test Fundus circular ROI crop, green channel, CLAHE and intermediate stage outputs for a single image."""
+    img_path = tmp_path / "OD_test1.jpg"
+    cv2.imwrite(str(img_path), synthetic_fundus_image)
 
     preprocessor = FundusPreprocessor({
         "crop": {"enabled": True, "threshold": 10, "target_size": [512, 512]},
@@ -23,9 +24,13 @@ def test_fundus_preprocessor_multi_image(synthetic_fundus_image, tmp_path):
         "enhancement": {"clip_limit": 2.0, "tile_grid_size": [8, 8]}
     })
 
-    out_dir = tmp_path / "fundus_out"
-    results = preprocessor.process_patient_images("TEST_PT", [img1, img2], out_dir)
+    out_path = tmp_path / "OD_processed.png"
+    result_path = preprocessor.process_file(img_path, out_path)
 
-    assert len(results) == 2
-    assert results[0]["eye_laterality"] == "OD_Right"
-    assert results[1]["eye_laterality"] == "OS_Left"
+    assert result_path.exists()
+
+    enhanced, stats = preprocessor.process_single_image(img_path, "OD")
+    assert isinstance(enhanced, np.ndarray)
+    assert enhanced.shape == (512, 512)
+    assert stats["view_type"] == "OD"
+    assert stats["sharpness"] > 0
