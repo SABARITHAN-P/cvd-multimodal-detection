@@ -1,31 +1,20 @@
-# Fundus Feature Extraction Configuration (Module 2)
-first_order_stats:
-  enabled: true
-  metrics: ["mean", "variance", "skewness", "kurtosis", "entropy", "std"]
+# Fundus Feature Extraction Configuration
+# Methodology: 2D FFT -> Log-Magnitude Spectrum (normalized) -> Radial-Only
+# Frequency Partitioning (Low/Mid/High) -> EMD vs Fold-Scoped, Normal-Only
+# Healthy Reference, computed independently per view.
+#
+# Produces a fixed 12-dimensional patient feature vector:
+# 4 views (OD, OS, DG, SG) x 3 frequency bands (low, mid, high).
+#
+# No generic handcrafted descriptors (GLCM, first-order statistics,
+# Empirical Mode Decomposition IMFs, etc.) are part of this methodology.
 
-glcm_texture:
-  enabled: true
-  distances: [1, 3, 5]
-  angles: [0, 0.7853981633974483, 1.5707963267948966, 2.356194490192345]  # 0, 45, 90, 135 degrees
-  properties: ["contrast", "dissimilarity", "homogeneity", "energy", "correlation", "ASM"]
-  angles: [0, 0.7853981633974483, 1.5707963267948966, 2.356194490192345] # 0, 45, 90, 135 degrees
-  properties:
-    ["contrast", "dissimilarity", "homogeneity", "energy", "correlation", "ASM"]
-  levels: 256
+views: ["OD", "OS", "DG", "SG"]
 
-# Fundus Feature Extraction Configuration (Module 2: FFT -> Frequency Bands -> Multi-Healthy EMD)
 fft:
-  enabled: true
-  radial_bins: 16
-  angular_bins: 8
-  image_size: [512, 512]
   log_magnitude: true
+  normalize_spectrum: true
 
-emd:
-  enabled: true
-  num_imfs: 4
-  max_iterations: 100
-  extract_imf_stats: ["mean", "std", "energy"]
 frequency_bands:
   - name: "low"
     r_min: 0.00
@@ -43,8 +32,18 @@ frequency_bands:
     bins: 30
     description: "High-frequency fine capillaries, micro-aneurysms, sharp edges, fine texture"
 
-emd_reference:
-  reference_dir: "data/reference/healthy_fundus"
-  auto_discover_from_manifest: true
-  manifest_path: "data/processed/manifest.csv"
-  max_healthy_samples: 20 # Number of healthy reference fundus samples to use
+healthy_reference:
+  label_column: "Status"
+  healthy_value: "Normal"
+  patient_code_column: "Patient code"
+  aggregation: "mean" # mean EMD to the fold's healthy pool; "median" is a supported alternative
+
+cross_validation:
+  n_splits: 5
+  n_repeats: 5
+  seed: 42
+
+paths:
+  excel_metadata: "datasets/fundus_aiims/CVD PROJECT DATA (FUNDUS+ECG)/CVD PROJECT DATA (FUNDUS+ECG).xlsx"
+  preprocessing_manifest: "datasets/processed/fundus/manifest_fundus_processed.csv"
+  output_dir: "outputs/features/fundus"

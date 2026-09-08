@@ -9,6 +9,11 @@ class CVDDomainError(Exception):
     pass
 
 
+class ProcessingError(CVDDomainError):
+    """Raised when an error occurs during image or data preprocessing."""
+    pass
+
+
 class PatientMappingNotFoundError(CVDDomainError):
     """Raised when an ICU patient's name in ECG PDF cannot be matched to any DICOM file."""
     pass
@@ -33,3 +38,9 @@ class ConfigurationError(CVDDomainError):
     """Raised when a required configuration key or file is missing or invalid."""
     pass
 
+
+class FeatureExtractionError(CVDDomainError):
+    """Raised when feature extraction fails or would violate a methodology invariant
+    (e.g. an empty frequency band, a missing view image, or an empty/leaked healthy
+    reference pool)."""
+    pass

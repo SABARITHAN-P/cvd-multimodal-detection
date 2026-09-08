@@ -1,1 +1,15 @@
-﻿# Configuration: fundus.yaml
+# Configuration: fundus.yaml
+# Umbrella pipeline configuration for the Fundus branch (Phase 1). Points to the
+# stage-specific configs and dataset paths that FundusPipeline orchestrates.
+
+dataset:
+  raw_dir: "datasets/fundus_aiims/CVD PROJECT DATA (FUNDUS+ECG)"
+  excel_metadata: "datasets/fundus_aiims/CVD PROJECT DATA (FUNDUS+ECG)/CVD PROJECT DATA (FUNDUS+ECG).xlsx"
+
+preprocessing:
+  config_path: "configs/preprocessing/fundus_prep.yaml"
+  output_dir: "datasets/processed/fundus"
+  manifest_path: "datasets/processed/fundus/manifest_fundus_processed.csv"
+
+feature_extraction:
+  config_path: "configs/features/fundus_features.yaml"

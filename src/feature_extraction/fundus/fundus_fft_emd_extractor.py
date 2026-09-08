@@ -1,111 +1,117 @@
 """
-Fundus Feature Extractor: 2D FFT -> Frequency Bands -> Multi-Healthy EMD
-========================================================================
-Implements the strict fundus feature extraction methodology:
-1. 2D Fast Fourier Transform (FFT) on preprocessed fundus images.
-2. Radial frequency band decomposition into distinct frequency bands (Low, Mid, High).
-3. Compares each frequency band distribution against a Multi-Sample Healthy Reference pool.
-4. Computes the Earth Mover's Distance (EMD / 1-Wasserstein) for each band.
-5. Produces the final Fundus Feature Vector: [EMD_low, EMD_mid, EMD_high].
+Fundus Feature Extractor: 2D FFT -> Radial Frequency Bands -> EMD vs Fold-Scoped Healthy Reference
+====================================================================================================
+Implements the approved fundus feature extraction methodology:
+1. 2D FFT on a preprocessed fundus view image, log-magnitude, normalized.
+2. Radial-only frequency band decomposition (Low, Mid, High) -- no angular partitioning.
+3. Earth Mover's Distance (1-Wasserstein) against a fold-scoped, Normal-only healthy
+   reference pool, computed independently per view (OD, OS, DG, SG never mixed).
+4. Assembles the fixed 12-dimensional patient feature vector:
+   [OD_low, OD_mid, OD_high, OS_low, OS_mid, OS_high, DG_low, DG_mid, DG_high, SG_low, SG_mid, SG_high]
 
-Strictly prohibits generic handcrafted descriptors (no GLCM, LBP, morphology, statistics).
+Strictly excludes generic handcrafted descriptors (no GLCM, LBP, morphology, statistics).
+
+A FundusFftEmdExtractor instance is bound to a single FundusHealthyReferenceManager,
+which itself is bound to a single cross-validation fold's Normal training patients.
+A new extractor (and a new reference manager) must be constructed for every fold.
 """
 
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
-import cv2
+
 import numpy as np
 
 from src.core.base_extractor import BaseFeatureExtractor
+from src.core.exceptions import ConfigurationError, FeatureExtractionError
+from src.feature_extraction.fundus.emd import compute_emd_to_pool
+from src.feature_extraction.fundus.feature_vector import assemble_patient_vector
+from src.feature_extraction.fundus.fft import load_preprocessed_view_image
+from src.feature_extraction.fundus.frequency_partition import compute_band_histograms_from_image
 from src.feature_extraction.fundus.fundus_healthy_reference import FundusHealthyReferenceManager
 from src.utils.logger import get_logger
 
 logger = get_logger("fundus_fft_emd_extractor")
 
+ViewInput = Tuple[Union[str, Path, np.ndarray], str]
+
 
 class FundusFftEmdExtractor(BaseFeatureExtractor):
     """
-    Extracts purely frequency-domain Earth Mover's Distance (EMD) features from retinal fundus images:
-    - 2D FFT -> Radial Band Decomposition -> EMD vs Multi-Sample Healthy Reference Pool.
+    Extracts frequency-domain EMD features from a single fundus view image
+    against a fold-scoped healthy reference pool, and assembles the full
+    12-dimensional (4 views x 3 bands) patient-level feature vector.
     """
 
-    def __init__(self, config: Optional[Dict[str, Any]] = None):
+    def __init__(
+        self,
+        healthy_reference: FundusHealthyReferenceManager,
+        config: Optional[Dict[str, Any]] = None,
+    ):
         super().__init__(config or {})
+        self.healthy_reference = healthy_reference
+        # Bands must match exactly what the reference pool was built with.
+        self.bands = healthy_reference.bands
+        self.band_names: List[str] = [band["name"] for band in self.bands]
+        self.views: List[str] = healthy_reference.views
+        self.aggregation = self.config.get("healthy_reference", {}).get("aggregation", "mean")
 
-        bands_cfg = self.config.get("frequency_bands", [
-            {"name": "low", "r_min": 0.00, "r_max": 0.15, "bins": 20},
-            {"name": "mid", "r_min": 0.15, "r_max": 0.50, "bins": 30},
-            {"name": "high", "r_min": 0.50, "r_max": 1.00, "bins": 30}
-        ])
-        ref_cfg = self.config.get("emd_reference", {})
-        ref_dir = ref_cfg.get("reference_dir", "data/reference/healthy_fundus")
-        manifest_path = ref_cfg.get("manifest_path", "data/processed/manifest.csv")
-        max_healthy = int(ref_cfg.get("max_healthy_samples", 20))
-
-        # Initialize multi-sample healthy reference pool
-        self.healthy_reference = FundusHealthyReferenceManager(
-            bands_config=bands_cfg,
-            reference_dir=ref_dir,
-            manifest_path=manifest_path,
-            max_healthy_samples=max_healthy
-        )
-
-        self.bands = bands_cfg
-        self.feature_names = [f"fundus_emd_{b['name']}" for b in self.bands]
-
-    def extract(self, input_data: Union[np.ndarray, str, Path]) -> Tuple[np.ndarray, List[str]]:
+    def extract(self, input_data: ViewInput) -> Tuple[np.ndarray, List[str]]:
         """
-        Extracts band-wise EMD features for a single fundus image.
+        Extracts band-wise EMD features for a single fundus view image.
 
         Args:
-            input_data: 2D/3D numpy array or file path to fundus image.
+            input_data: (image, view) where image is a file path or a 2D
+                numpy array, and view is one of the configured views
+                (OD/OS/DG/SG). The view determines which reference pool the
+                image is compared against -- views are never mixed.
 
         Returns:
-            Tuple[np.ndarray, List[str]]: [EMD_low, EMD_mid, EMD_high] and feature names.
+            Tuple[np.ndarray, List[str]]: [EMD_low, EMD_mid, EMD_high] (in
+            band-config order) and matching "{view}_{band}" feature names.
         """
-        # 1. Compute 2D FFT and decompose into radial frequency band distributions
-        band_dists = self.healthy_reference.compute_band_distributions(input_data)
+        image, view = input_data
+        if view not in self.views:
+            raise ConfigurationError(f"Unknown view '{view}'; expected one of {self.views}")
 
-        # 2. Compute Earth Mover's Distance against the multi-sample healthy reference pool
-        emd_dict = self.healthy_reference.compute_emd(band_dists)
+        image_array = load_preprocessed_view_image(image) if isinstance(image, (str, Path)) else image
+        band_histograms = compute_band_histograms_from_image(image_array, self.bands)
 
-        values = [emd_dict.get(f"emd_{b['name']}", 0.0) for b in self.bands]
-        return np.array(values, dtype=np.float64), self.feature_names
+        values: List[float] = []
+        names: List[str] = []
+        for band in self.bands:
+            name = band["name"]
+            pool = self.healthy_reference.pool(view, name)
+            emd_value = compute_emd_to_pool(band_histograms[name], pool, aggregation=self.aggregation)
+            values.append(emd_value)
+            names.append(f"{view}_{name}")
 
-    def extract_patient_features(self, patient_dir: Path) -> Tuple[np.ndarray, List[str]]:
+        return np.array(values, dtype=np.float64), names
+
+    def extract_patient(self, view_image_paths: Dict[str, Union[str, Path]]) -> Tuple[np.ndarray, List[str]]:
         """
-        Extracts patient-level fundus feature vector by aggregating (mean pooling)
-        across all available fundus images (OD, OS, follow-ups) for the patient.
+        Extracts the full 12-dimensional patient-level feature vector by
+        computing EMD independently for every required view, then assembling
+        them in fixed [OD_low..OD_high, OS_low..OS_high, DG_low..DG_high,
+        SG_low..SG_high] order. Views are never aggregated/mean-pooled
+        together -- each view's 3 EMD values pass through untouched.
 
         Args:
-            patient_dir: Directory containing preprocessed fundus images for the patient.
+            view_image_paths: mapping of view name (OD/OS/DG/SG) to the
+                patient's preprocessed image path for that view.
 
         Returns:
-            Tuple[np.ndarray, List[str]]: Unified patient-level fundus feature vector.
+            Tuple[np.ndarray, List[str]]: 12-D feature vector and names.
         """
-        # Search for images in final/ or directly in patient directory
-        image_files = sorted(
-            list((patient_dir / "final").glob("*.png"))
-            if (patient_dir / "final").exists()
-            else list(patient_dir.glob("*.png")) + list(patient_dir.glob("*.jpg"))
-        )
+        emd_by_view_band: Dict[str, Dict[str, float]] = {}
 
-        if not image_files:
-            logger.warning(f"No fundus images found for patient in {patient_dir}")
-            return np.zeros(len(self.feature_names), dtype=np.float64), self.feature_names
+        for view in self.views:
+            path = view_image_paths.get(view)
+            if path is None:
+                raise FeatureExtractionError(f"Missing preprocessed image path for required view '{view}'")
 
-        image_vectors = []
-        for img_path in image_files:
-            try:
-                vec, _ = self.extract(img_path)
-                image_vectors.append(vec)
-            except Exception as e:
-                logger.warning(f"Failed fundus extraction on {img_path}: {e}")
+            values, names = self.extract((path, view))
+            emd_by_view_band[view] = {
+                name.split("_", 1)[1]: float(value) for name, value in zip(names, values)
+            }
 
-        if not image_vectors:
-            return np.zeros(len(self.feature_names), dtype=np.float64), self.feature_names
-
-        # Mean pooling across multiple fundus acquisitions (OD/OS)
-        patient_vector = np.mean(image_vectors, axis=0)
-        return patient_vector, self.feature_names
-
+        return assemble_patient_vector(emd_by_view_band, views=self.views, band_names=self.band_names)
