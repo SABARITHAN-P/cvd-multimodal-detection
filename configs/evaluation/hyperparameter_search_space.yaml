@@ -1,0 +1,71 @@
+# Hyperparameter Tuning Search Space (experiment/fundus-hyperparameter-tuning)
+# =============================================================================
+# Defines a leakage-safe NESTED cross-validation hyperparameter search over
+# the four classifiers and the ANOVA feature count (k), for all three fundus
+# feature representations. Does NOT modify preprocessing, feature extraction,
+# PCA, or SMOTE configuration -- those remain exactly as in the frozen
+# thesis pipeline (configs/optimization/pca.yaml, SMOTE k_neighbors below
+# matches configs/evaluation/fundus_evaluation.yaml).
+#
+# Search strategy: randomized search (n_iter samples per outer fold) with an
+# inner stratified k-fold, scored by mean ROC-AUC. See
+# src/evaluation/hyperparameter_tuning.py for the full methodology.
+
+random_seed: 42
+n_iter: 15                 # random-search candidates evaluated per outer fold, per classifier
+inner_cv_folds: 3          # inner StratifiedKFold splits of the outer TRAINING fold only
+scoring_metric: "roc_auc"
+anova_k_fractions: [0.25, 0.5, 0.75, 1.0]   # fraction of available features; k = round(fraction * n_features), min 1
+
+# PCA is intentionally NOT tuned (not requested; keeps the comparison isolated
+# to the classifiers + ANOVA k). Uses the same fixed config as the thesis pipeline.
+pca:
+  config_path: "configs/optimization/pca.yaml"
+
+# SMOTE is intentionally NOT tuned (not requested). Fixed k_neighbors, identical
+# to the thesis pipeline's configs/evaluation/fundus_evaluation.yaml value.
+smote:
+  enabled: true
+  k_neighbors: 5
+  random_state: 42
+
+search_spaces:
+  decision_tree:
+    max_depth: [2, 3, 4, 5, 6, null]
+    min_samples_split: [2, 4, 6, 10]
+    min_samples_leaf: [1, 2, 4, 8]
+    criterion: ["gini", "entropy"]
+    splitter: ["best", "random"]
+  random_forest:
+    n_estimators: [50, 100, 150, 200]
+    max_depth: [2, 3, 4, 5, null]
+    min_samples_split: [2, 4, 6]
+    min_samples_leaf: [1, 2, 4]
+    max_features: ["sqrt", "log2", null]
+    bootstrap: [true, false]
+  svm:
+    kernel: ["rbf", "linear", "poly"]
+    C: [0.1, 1.0, 10.0, 100.0]
+    gamma: ["scale", "auto", 0.01, 0.1, 1.0]
+    degree: [2, 3, 4]
+    class_weight: [null, "balanced"]
+    probability: [true]   # required to score ROC-AUC; not itself tuned
+  knn:
+    n_neighbors: [3, 5, 7, 9, 11, 15]
+    weights: ["uniform", "distance"]
+    metric: ["euclidean", "manhattan", "minkowski"]
+    p: [1, 2, 3]
+    leaf_size: [10, 20, 30, 40, 50]
+
+representations:
+  - name: "Baseline (12D)"
+    features_root: "outputs/features/fundus"
+    output_dir: "outputs/evaluation/fundus_tuned"
+  - name: "Hybrid (24D)"
+    features_root: "outputs/features/fundus_hybrid"
+    output_dir: "outputs/evaluation/fundus_hybrid_tuned"
+  - name: "RGB (36D)"
+    features_root: "outputs/features/fundus_rgb"
+    output_dir: "outputs/evaluation/fundus_rgb_tuned"
+
+classifiers: ["decision_tree", "random_forest", "svm", "knn"]

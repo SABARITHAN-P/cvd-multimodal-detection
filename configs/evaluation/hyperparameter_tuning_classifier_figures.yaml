@@ -1,0 +1,34 @@
+# Hyperparameter Tuning -- Per-Classifier Summary Figures
+# Produces exactly one figure per classifier (Decision Tree, Random Forest,
+# SVM, KNN), each comparing Baseline/Hybrid/RGB before vs after tuning on
+# ROC-AUC, MCC, and Balanced Accuracy. Reads only the already-completed
+# pre-tuning (frozen on main) and post-tuning (hyperparameter tuning study)
+# evaluation outputs -- never re-runs evaluation or the tuning search.
+#
+# Each figure is written into the `plots/` subfolder of every one of the
+# three *_tuned/ evaluation directories (not a separate comparison folder),
+# because the figure itself spans all three representations and does not
+# belong to any single one of them.
+
+representations:
+  - name: "Baseline (12D)"
+    pre_dir: "outputs/evaluation/fundus"
+    post_dir: "outputs/evaluation/fundus_tuned"
+  - name: "Hybrid (24D)"
+    pre_dir: "outputs/evaluation/fundus_hybrid"
+    post_dir: "outputs/evaluation/fundus_hybrid_tuned"
+  - name: "RGB (36D)"
+    pre_dir: "outputs/evaluation/fundus_rgb"
+    post_dir: "outputs/evaluation/fundus_rgb_tuned"
+
+classifiers: ["decision_tree", "random_forest", "svm", "knn"]
+# All 8 evaluation metrics reported by the project's evaluation pipeline
+# (src/evaluation/metrics.py / fundus_visualization.py METRIC_ORDER + MCC).
+metrics: ["roc_auc", "accuracy", "precision", "recall", "specificity", "f1_score", "balanced_accuracy", "mcc"]
+
+# Every one of these directories receives an identical copy of all four
+# figures, since each figure compares all three representations at once.
+plot_output_dirs:
+  - "outputs/evaluation/fundus_tuned/plots"
+  - "outputs/evaluation/fundus_hybrid_tuned/plots"
+  - "outputs/evaluation/fundus_rgb_tuned/plots"
