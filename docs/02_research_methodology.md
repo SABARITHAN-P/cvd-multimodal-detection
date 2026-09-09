@@ -2,7 +2,7 @@
 # Research Methodology
 
 ## 1. Overview
-The CardioVision framework implements non-invasive cardiovascular disease (CVD) detection through a decoupled multi-phase architecture:
+The CVD Detection Using Multimodal Fundus and Echocardiogram framework implements non-invasive cardiovascular disease (CVD) detection through a decoupled multi-phase architecture:
 * **Phase 1 (Active)**: Fundus Pipeline using 2D FFT magnitude spectrum decomposition, frequency region partitioning, and Earth Mover's Distance (EMD) against a training-fold Healthy Reference Population.
 * **Phase 2 (Planned)**: Echocardiography Pipeline using handcrafted spatial features and Horizontal Visibility Graph (HVG) HIM distances on a public echo dataset.
 * **Phase 3 (Planned)**: Optimal Transport (OT) feature distribution mapping to estimate Echo features for Fundus patients, enabling multimodal fusion without paired training data.

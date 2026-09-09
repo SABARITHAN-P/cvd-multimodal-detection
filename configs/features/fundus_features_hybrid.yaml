@@ -1,0 +1,41 @@
+# Hybrid Ablation: FFT + EMD Feature Extraction Configuration
+# OD/OS keep independent R/G/B channels (measured inter-channel correlation
+# 0.18-0.78 -- genuine color information); DG/SG keep the frozen single
+# grayscale/green-channel pipeline (measured inter-channel correlation
+# >0.9998 -- RGB there is redundant). See:
+# src/feature_extraction/fundus/fundus_feature_pipeline_hybrid.py
+#
+# 8 pseudo-views x 3 bands = 24-D patient vector.
+
+frequency_bands:
+  - name: "low"
+    r_min: 0.00
+    r_max: 0.15
+    bins: 20
+  - name: "mid"
+    r_min: 0.15
+    r_max: 0.50
+    bins: 30
+  - name: "high"
+    r_min: 0.50
+    r_max: 1.00
+    bins: 30
+
+healthy_reference:
+  aggregation: "mean"
+
+cross_validation:
+  n_splits: 5
+  n_repeats: 5
+  seed: 42
+
+paths:
+  excel_metadata: "datasets/fundus_aiims/CVD PROJECT DATA (FUNDUS+ECG)/CVD PROJECT DATA (FUNDUS+ECG).xlsx"
+  preprocessing_manifest: "datasets/processed/fundus/manifest_fundus_processed.csv"
+  rgb_channels_dir: "datasets/processed/fundus_rgb"
+  output_dir: "outputs/features/fundus_hybrid"
+
+healthy_reference_labels:
+  label_column: "Status"
+  healthy_value: "Normal"
+  patient_code_column: "Patient code"

@@ -1,0 +1,37 @@
+# Three-Way Representation Comparison Configuration
+# Reads the already-completed Baseline/Hybrid/RGB evaluation outputs and
+# produces cross-representation comparison figures. Never re-runs feature
+# extraction or evaluation -- see src/evaluation/three_way_comparison.py.
+#
+# The first entry in `representations` is treated as the reference
+# ("baseline") for the significance-summary and Critical Difference figures.
+
+representations:
+  - name: "Baseline (12D)"
+    color: "#7f7f7f"
+    evaluation_dir: "outputs/evaluation/fundus"
+  - name: "Hybrid (24D)"
+    color: "#1f77b4"
+    evaluation_dir: "outputs/evaluation/fundus_hybrid"
+  - name: "RGB (36D)"
+    color: "#d62728"
+    evaluation_dir: "outputs/evaluation/fundus_rgb"
+
+# Measured feature-extraction wall-clock time (minutes, 25 folds), read from
+# each ablation run's own log at the time it was executed. This cannot be
+# recomputed without re-running extraction, so it is supplied here rather
+# than measured by this module:
+#   Baseline: run_fundus.py log, 22:05:57-22:14:43 (2026-09-08) = 8.78 min
+#   Hybrid:   run_fundus_hybrid_ablation.py log, 07:16:28-07:36:09 (2026-09-09) = 19.68 min
+#   RGB:      run_fundus_rgb_ablation.py log, 06:06:36-06:56:05 (2026-09-09) = 49.48 min
+runtime_minutes:
+  "Baseline (12D)": 8.78
+  "Hybrid (24D)": 19.68
+  "RGB (36D)": 49.48
+
+radar_classifier: "knn"
+significance_metrics: ["roc_auc", "mcc", "balanced_accuracy", "recall"]
+nemenyi_metric: "roc_auc"
+confidence_level: 0.95
+
+output_dir: "outputs/evaluation/comparison_baseline_hybrid_rgb"

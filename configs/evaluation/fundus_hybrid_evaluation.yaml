@@ -1,0 +1,55 @@
+# Hybrid Ablation: Classical ML Evaluation Configuration
+# Identical ML pipeline/hyperparameters to configs/evaluation/fundus_evaluation.yaml
+# and configs/evaluation/fundus_rgb_evaluation.yaml, pointed at the 24-D hybrid
+# feature tables, so the three-way comparison (baseline/hybrid/RGB) isolates the
+# effect of the feature representation only.
+
+random_seed: 42
+
+paths:
+  features_root: "outputs/features/fundus_hybrid"
+  output_dir: "outputs/evaluation/fundus_hybrid"
+
+feature_selection:
+  anova:
+    enabled: true
+    config_path: "configs/optimization/anova.yaml"
+  pca:
+    enabled: true
+    config_path: "configs/optimization/pca.yaml"
+
+smote:
+  enabled: true
+  k_neighbors: 5
+  random_state: 42
+
+classifiers:
+  - name: "decision_tree"
+    params:
+      max_depth: 3
+      min_samples_split: 2
+      random_state: 42
+  - name: "random_forest"
+    params:
+      n_estimators: 50
+      max_depth: 3
+      random_state: 42
+  - name: "svm"
+    params:
+      kernel: "rbf"
+      C: 1.0
+      gamma: "scale"
+      probability: true
+      random_state: 42
+  - name: "knn"
+    params:
+      n_neighbors: 3
+      metric: "euclidean"
+
+metrics: ["accuracy", "precision", "recall", "specificity", "f1_score", "roc_auc", "balanced_accuracy", "mcc"]
+
+reporting:
+  confidence_level: 0.95
+  save_predictions: true
+  save_roc_curve_data: true
+  plot_roc_curves: true

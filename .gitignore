@@ -94,3 +94,9 @@ outputs/metrics/*
 
 outputs/models/*
 !outputs/models/.gitkeep
+
+# Evaluation outputs: numeric results (CSV/JSON) are committed as research
+# evidence, matching outputs/reports/'s existing convention; the bulky,
+# fully regenerable plot images (regenerate via run_visualization /
+# run_fundus_*_ablation) are not.
+outputs/evaluation/*/plots/

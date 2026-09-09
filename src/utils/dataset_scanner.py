@@ -1,5 +1,5 @@
 """
-Dataset Scanner & Validator for CardioVision (Phase 1: Fundus Pipeline)
+Dataset Scanner & Validator for CVD Detection Using Multimodal Fundus and Echocardiogram (Phase 1: Fundus Pipeline)
 ======================================================================
 Scans the AIIMS Fundus Dataset and validates patient folder mapping
 against the master Excel spreadsheet ('CVD PROJECT DATA (FUNDUS+ECG).xlsx').

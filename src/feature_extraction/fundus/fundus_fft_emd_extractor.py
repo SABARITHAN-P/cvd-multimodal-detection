@@ -110,8 +110,11 @@ class FundusFftEmdExtractor(BaseFeatureExtractor):
                 raise FeatureExtractionError(f"Missing preprocessed image path for required view '{view}'")
 
             values, names = self.extract((path, view))
+            # Slice by the known view-name length rather than splitting on "_",
+            # since a view name may itself contain an underscore (e.g. the RGB
+            # ablation's pseudo-views "OD_R", "OD_G", ...).
             emd_by_view_band[view] = {
-                name.split("_", 1)[1]: float(value) for name, value in zip(names, values)
+                name[len(view) + 1:]: float(value) for name, value in zip(names, values)
             }
 
         return assemble_patient_vector(emd_by_view_band, views=self.views, band_names=self.band_names)

@@ -1,0 +1,54 @@
+# RGB Ablation: Classical ML Evaluation Configuration (Phase 1 RGB Investigation)
+# Identical ML pipeline/hyperparameters to configs/evaluation/fundus_evaluation.yaml,
+# pointed at the 36-D RGB feature tables so the comparison against the 12-D green-channel
+# baseline isolates the effect of the feature representation, not the ML pipeline.
+
+random_seed: 42
+
+paths:
+  features_root: "outputs/features/fundus_rgb"
+  output_dir: "outputs/evaluation/fundus_rgb"
+
+feature_selection:
+  anova:
+    enabled: true
+    config_path: "configs/optimization/anova.yaml"
+  pca:
+    enabled: true
+    config_path: "configs/optimization/pca.yaml"
+
+smote:
+  enabled: true
+  k_neighbors: 5
+  random_state: 42
+
+classifiers:
+  - name: "decision_tree"
+    params:
+      max_depth: 3
+      min_samples_split: 2
+      random_state: 42
+  - name: "random_forest"
+    params:
+      n_estimators: 50
+      max_depth: 3
+      random_state: 42
+  - name: "svm"
+    params:
+      kernel: "rbf"
+      C: 1.0
+      gamma: "scale"
+      probability: true
+      random_state: 42
+  - name: "knn"
+    params:
+      n_neighbors: 3
+      metric: "euclidean"
+
+metrics: ["accuracy", "precision", "recall", "specificity", "f1_score", "roc_auc", "balanced_accuracy", "mcc"]
+
+reporting:
+  confidence_level: 0.95
+  save_predictions: true
+  save_roc_curve_data: true
+  plot_roc_curves: false

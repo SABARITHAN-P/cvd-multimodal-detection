@@ -3,7 +3,7 @@
 ## 1. Project Overview
 cvd-multimodal-detection is a non-invasive AI-driven cardiovascular disease (CVD) detection framework developed as a Bachelor's Final Year Project. The framework integrates retinal fundus photography (microvascular indicators) and echocardiography videos (macrovascular structural and wall motion indicators) using classical machine learning, spectral analysis (FFT + EMD), visibility graphs (HVG + HIM), and Optimal Transport (OT) feature estimation.
 
-CardioVision is a non-invasive AI-driven cardiovascular disease (CVD) detection framework developed as a Bachelor's Final Year Project. The framework integrates retinal fundus photography (microvascular indicators) and echocardiography videos (macrovascular structural and wall motion indicators) using classical machine learning, spectral analysis (FFT + EMD), visibility graphs (HVG + HIM), and Optimal Transport (OT) feature estimation.
+CVD Detection Using Multimodal Fundus and Echocardiogram is a non-invasive AI-driven cardiovascular disease (CVD) detection framework developed as a Bachelor's Final Year Project. The framework integrates retinal fundus photography (microvascular indicators) and echocardiography videos (macrovascular structural and wall motion indicators) using classical machine learning, spectral analysis (FFT + EMD), visibility graphs (HVG + HIM), and Optimal Transport (OT) feature estimation.
 
 ## 2. Research Objectives
 

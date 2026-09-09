@@ -2,7 +2,7 @@
 # Fundus Pipeline Methodology & Architecture
 
 ## 1. Overview & Dataset Handling Policy
-The Fundus Pipeline forms **Phase 1** of the CardioVision framework. It processes retinal fundus images from the AIIMS dataset to extract spectral and frequency-domain biomarkers indicative of microvascular cardiovascular disease alterations.
+The Fundus Pipeline forms **Phase 1** of the CVD Detection Using Multimodal Fundus and Echocardiogram framework. It processes retinal fundus images from the AIIMS dataset to extract spectral and frequency-domain biomarkers indicative of microvascular cardiovascular disease alterations.
 
 ### Dataset Handling Policy
 * **Excluded Baseline (`SRM001`)**: Permanently excluded per project protocol (`EXCLUDED_MANUAL_RULE`).

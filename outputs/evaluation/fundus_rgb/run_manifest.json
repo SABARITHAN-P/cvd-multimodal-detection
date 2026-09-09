@@ -1,0 +1,28 @@
+{
+  "n_folds": 25,
+  "n_classifiers": 4,
+  "seed": 42,
+  "visualizations": [
+    "plots/accuracy_comparison.png",
+    "plots/accuracy_per_fold.png",
+    "plots/balanced_accuracy_comparison.png",
+    "plots/classification_report_decision_tree.png",
+    "plots/classification_report_knn.png",
+    "plots/classification_report_random_forest.png",
+    "plots/classification_report_svm.png",
+    "plots/confusion_matrix_decision_tree.png",
+    "plots/confusion_matrix_knn.png",
+    "plots/confusion_matrix_random_forest.png",
+    "plots/confusion_matrix_svm.png",
+    "plots/f1_comparison.png",
+    "plots/feature_importance_decision_tree.png",
+    "plots/feature_importance_random_forest.png",
+    "plots/overall_performance_radar.png",
+    "plots/precision_comparison.png",
+    "plots/recall_comparison.png",
+    "plots/roc_auc_comparison.png",
+    "plots/roc_curve_comparison.png",
+    "plots/specificity_comparison.png",
+    "plots/summary_metrics_table.png"
+  ]
+}

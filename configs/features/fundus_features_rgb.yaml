@@ -1,0 +1,38 @@
+# RGB Ablation: FFT + EMD Feature Extraction Configuration (Phase 1 RGB Investigation)
+# Identical methodology to configs/features/fundus_features.yaml, except features are
+# extracted independently for each of R, G, B per view (12 pseudo-views instead of 4),
+# producing a 36-D patient vector instead of 12-D. See:
+# src/feature_extraction/fundus/{rgb_channel_materializer,fundus_feature_pipeline_rgb}.py
+
+frequency_bands:
+  - name: "low"
+    r_min: 0.00
+    r_max: 0.15
+    bins: 20
+  - name: "mid"
+    r_min: 0.15
+    r_max: 0.50
+    bins: 30
+  - name: "high"
+    r_min: 0.50
+    r_max: 1.00
+    bins: 30
+
+healthy_reference:
+  aggregation: "mean"
+
+cross_validation:
+  n_splits: 5
+  n_repeats: 5
+  seed: 42
+
+paths:
+  excel_metadata: "datasets/fundus_aiims/CVD PROJECT DATA (FUNDUS+ECG)/CVD PROJECT DATA (FUNDUS+ECG).xlsx"
+  preprocessing_manifest: "datasets/processed/fundus/manifest_fundus_processed.csv"
+  rgb_channels_dir: "datasets/processed/fundus_rgb"
+  output_dir: "outputs/features/fundus_rgb"
+
+healthy_reference_labels:
+  label_column: "Status"
+  healthy_value: "Normal"
+  patient_code_column: "Patient code"
