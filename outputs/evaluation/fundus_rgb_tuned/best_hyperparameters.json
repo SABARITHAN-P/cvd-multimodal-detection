@@ -1,0 +1,1627 @@
+[
+  {
+    "repeat": 0,
+    "fold": 0,
+    "classifier": "decision_tree",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.6205555555555555,
+    "classifier_params": {
+      "max_depth": 4,
+      "min_samples_split": 2,
+      "min_samples_leaf": 4,
+      "criterion": "gini",
+      "splitter": "best",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 0,
+    "classifier": "random_forest",
+    "anova_k": 27,
+    "anova_k_fraction": 0.75,
+    "inner_cv_score": 0.7531746031746032,
+    "classifier_params": {
+      "n_estimators": 150,
+      "max_depth": 5,
+      "min_samples_split": 4,
+      "min_samples_leaf": 1,
+      "max_features": null,
+      "bootstrap": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 0,
+    "classifier": "svm",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.6588888888888889,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 100.0,
+      "gamma": "auto",
+      "degree": 3,
+      "class_weight": null,
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 0,
+    "classifier": "knn",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.6807936507936508,
+    "classifier_params": {
+      "n_neighbors": 11,
+      "weights": "distance",
+      "metric": "manhattan",
+      "p": 3,
+      "leaf_size": 30
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 1,
+    "classifier": "decision_tree",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.5971428571428571,
+    "classifier_params": {
+      "max_depth": 6,
+      "min_samples_split": 10,
+      "min_samples_leaf": 8,
+      "criterion": "gini",
+      "splitter": "best",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 1,
+    "classifier": "random_forest",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.5518253968253969,
+    "classifier_params": {
+      "n_estimators": 150,
+      "max_depth": 2,
+      "min_samples_split": 6,
+      "min_samples_leaf": 4,
+      "max_features": null,
+      "bootstrap": false,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 1,
+    "classifier": "svm",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.5842857142857144,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 1.0,
+      "gamma": 0.01,
+      "degree": 3,
+      "class_weight": null,
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 1,
+    "classifier": "knn",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.5817460317460318,
+    "classifier_params": {
+      "n_neighbors": 11,
+      "weights": "distance",
+      "metric": "manhattan",
+      "p": 3,
+      "leaf_size": 30
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 2,
+    "classifier": "decision_tree",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.596031746031746,
+    "classifier_params": {
+      "max_depth": 6,
+      "min_samples_split": 6,
+      "min_samples_leaf": 2,
+      "criterion": "entropy",
+      "splitter": "random",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 2,
+    "classifier": "random_forest",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.6305555555555555,
+    "classifier_params": {
+      "n_estimators": 50,
+      "max_depth": 5,
+      "min_samples_split": 4,
+      "min_samples_leaf": 2,
+      "max_features": "log2",
+      "bootstrap": false,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 2,
+    "classifier": "svm",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.6615079365079365,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 1.0,
+      "gamma": 0.01,
+      "degree": 3,
+      "class_weight": null,
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 2,
+    "classifier": "knn",
+    "anova_k": 27,
+    "anova_k_fraction": 0.75,
+    "inner_cv_score": 0.6652777777777779,
+    "classifier_params": {
+      "n_neighbors": 7,
+      "weights": "uniform",
+      "metric": "manhattan",
+      "p": 1,
+      "leaf_size": 40
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 3,
+    "classifier": "decision_tree",
+    "anova_k": 27,
+    "anova_k_fraction": 0.75,
+    "inner_cv_score": 0.6809523809523809,
+    "classifier_params": {
+      "max_depth": 4,
+      "min_samples_split": 2,
+      "min_samples_leaf": 4,
+      "criterion": "gini",
+      "splitter": "random",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 3,
+    "classifier": "random_forest",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.5873015873015873,
+    "classifier_params": {
+      "n_estimators": 200,
+      "max_depth": 5,
+      "min_samples_split": 2,
+      "min_samples_leaf": 2,
+      "max_features": "log2",
+      "bootstrap": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 3,
+    "classifier": "svm",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.7015873015873016,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 1.0,
+      "gamma": "scale",
+      "degree": 3,
+      "class_weight": "balanced",
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 3,
+    "classifier": "knn",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.6,
+    "classifier_params": {
+      "n_neighbors": 7,
+      "weights": "uniform",
+      "metric": "euclidean",
+      "p": 2,
+      "leaf_size": 50
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 4,
+    "classifier": "decision_tree",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.5587301587301587,
+    "classifier_params": {
+      "max_depth": 6,
+      "min_samples_split": 6,
+      "min_samples_leaf": 2,
+      "criterion": "entropy",
+      "splitter": "random",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 4,
+    "classifier": "random_forest",
+    "anova_k": 27,
+    "anova_k_fraction": 0.75,
+    "inner_cv_score": 0.580952380952381,
+    "classifier_params": {
+      "n_estimators": 150,
+      "max_depth": 5,
+      "min_samples_split": 4,
+      "min_samples_leaf": 1,
+      "max_features": null,
+      "bootstrap": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 4,
+    "classifier": "svm",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.6285714285714286,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 1.0,
+      "gamma": 0.01,
+      "degree": 3,
+      "class_weight": null,
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 4,
+    "classifier": "knn",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.7238095238095239,
+    "classifier_params": {
+      "n_neighbors": 15,
+      "weights": "distance",
+      "metric": "euclidean",
+      "p": 2,
+      "leaf_size": 10
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 0,
+    "classifier": "decision_tree",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.6934920634920635,
+    "classifier_params": {
+      "max_depth": 6,
+      "min_samples_split": 6,
+      "min_samples_leaf": 2,
+      "criterion": "entropy",
+      "splitter": "random",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 0,
+    "classifier": "random_forest",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.6573015873015873,
+    "classifier_params": {
+      "n_estimators": 150,
+      "max_depth": 2,
+      "min_samples_split": 6,
+      "min_samples_leaf": 4,
+      "max_features": null,
+      "bootstrap": false,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 0,
+    "classifier": "svm",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.6160317460317462,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 1.0,
+      "gamma": 0.01,
+      "degree": 3,
+      "class_weight": null,
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 0,
+    "classifier": "knn",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.7180952380952381,
+    "classifier_params": {
+      "n_neighbors": 11,
+      "weights": "distance",
+      "metric": "manhattan",
+      "p": 3,
+      "leaf_size": 30
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 1,
+    "classifier": "decision_tree",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.6165079365079363,
+    "classifier_params": {
+      "max_depth": null,
+      "min_samples_split": 4,
+      "min_samples_leaf": 4,
+      "criterion": "gini",
+      "splitter": "best",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 1,
+    "classifier": "random_forest",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.5340476190476191,
+    "classifier_params": {
+      "n_estimators": 150,
+      "max_depth": 3,
+      "min_samples_split": 2,
+      "min_samples_leaf": 2,
+      "max_features": null,
+      "bootstrap": false,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 1,
+    "classifier": "svm",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.604920634920635,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 100.0,
+      "gamma": "auto",
+      "degree": 3,
+      "class_weight": null,
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 1,
+    "classifier": "knn",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.5293650793650794,
+    "classifier_params": {
+      "n_neighbors": 7,
+      "weights": "uniform",
+      "metric": "euclidean",
+      "p": 2,
+      "leaf_size": 50
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 2,
+    "classifier": "decision_tree",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.5833333333333334,
+    "classifier_params": {
+      "max_depth": 4,
+      "min_samples_split": 2,
+      "min_samples_leaf": 1,
+      "criterion": "entropy",
+      "splitter": "random",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 2,
+    "classifier": "random_forest",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.5674603174603176,
+    "classifier_params": {
+      "n_estimators": 200,
+      "max_depth": 5,
+      "min_samples_split": 2,
+      "min_samples_leaf": 2,
+      "max_features": "log2",
+      "bootstrap": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 2,
+    "classifier": "svm",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.6932539682539683,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 100.0,
+      "gamma": 0.1,
+      "degree": 2,
+      "class_weight": null,
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 2,
+    "classifier": "knn",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.5563492063492064,
+    "classifier_params": {
+      "n_neighbors": 15,
+      "weights": "distance",
+      "metric": "manhattan",
+      "p": 3,
+      "leaf_size": 30
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 3,
+    "classifier": "decision_tree",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.5968253968253969,
+    "classifier_params": {
+      "max_depth": 4,
+      "min_samples_split": 2,
+      "min_samples_leaf": 4,
+      "criterion": "gini",
+      "splitter": "best",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 3,
+    "classifier": "random_forest",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.638095238095238,
+    "classifier_params": {
+      "n_estimators": 50,
+      "max_depth": 5,
+      "min_samples_split": 4,
+      "min_samples_leaf": 2,
+      "max_features": "log2",
+      "bootstrap": false,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 3,
+    "classifier": "svm",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.6952380952380953,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 1.0,
+      "gamma": 0.01,
+      "degree": 3,
+      "class_weight": null,
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 3,
+    "classifier": "knn",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.7031746031746033,
+    "classifier_params": {
+      "n_neighbors": 9,
+      "weights": "distance",
+      "metric": "minkowski",
+      "p": 2,
+      "leaf_size": 10
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 4,
+    "classifier": "decision_tree",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.5539682539682539,
+    "classifier_params": {
+      "max_depth": 5,
+      "min_samples_split": 6,
+      "min_samples_leaf": 1,
+      "criterion": "gini",
+      "splitter": "random",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 4,
+    "classifier": "random_forest",
+    "anova_k": 27,
+    "anova_k_fraction": 0.75,
+    "inner_cv_score": 0.5682539682539683,
+    "classifier_params": {
+      "n_estimators": 200,
+      "max_depth": null,
+      "min_samples_split": 4,
+      "min_samples_leaf": 4,
+      "max_features": "sqrt",
+      "bootstrap": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 4,
+    "classifier": "svm",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.48571428571428577,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 100.0,
+      "gamma": "auto",
+      "degree": 3,
+      "class_weight": null,
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 4,
+    "classifier": "knn",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.6349206349206349,
+    "classifier_params": {
+      "n_neighbors": 11,
+      "weights": "distance",
+      "metric": "manhattan",
+      "p": 3,
+      "leaf_size": 30
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 0,
+    "classifier": "decision_tree",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.7315079365079363,
+    "classifier_params": {
+      "max_depth": null,
+      "min_samples_split": 4,
+      "min_samples_leaf": 1,
+      "criterion": "gini",
+      "splitter": "random",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 0,
+    "classifier": "random_forest",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.7409523809523809,
+    "classifier_params": {
+      "n_estimators": 150,
+      "max_depth": 2,
+      "min_samples_split": 6,
+      "min_samples_leaf": 1,
+      "max_features": null,
+      "bootstrap": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 0,
+    "classifier": "svm",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.7911111111111112,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 1.0,
+      "gamma": 0.01,
+      "degree": 3,
+      "class_weight": null,
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 0,
+    "classifier": "knn",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.7657142857142857,
+    "classifier_params": {
+      "n_neighbors": 15,
+      "weights": "distance",
+      "metric": "euclidean",
+      "p": 2,
+      "leaf_size": 10
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 1,
+    "classifier": "decision_tree",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.6656349206349206,
+    "classifier_params": {
+      "max_depth": 5,
+      "min_samples_split": 6,
+      "min_samples_leaf": 1,
+      "criterion": "gini",
+      "splitter": "random",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 1,
+    "classifier": "random_forest",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.6619047619047619,
+    "classifier_params": {
+      "n_estimators": 200,
+      "max_depth": 5,
+      "min_samples_split": 2,
+      "min_samples_leaf": 2,
+      "max_features": "log2",
+      "bootstrap": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 1,
+    "classifier": "svm",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.6611111111111111,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 10.0,
+      "gamma": 0.01,
+      "degree": 4,
+      "class_weight": "balanced",
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 1,
+    "classifier": "knn",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.6996825396825397,
+    "classifier_params": {
+      "n_neighbors": 7,
+      "weights": "uniform",
+      "metric": "euclidean",
+      "p": 2,
+      "leaf_size": 50
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 2,
+    "classifier": "decision_tree",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.6011904761904763,
+    "classifier_params": {
+      "max_depth": null,
+      "min_samples_split": 6,
+      "min_samples_leaf": 2,
+      "criterion": "entropy",
+      "splitter": "best",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 2,
+    "classifier": "random_forest",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.5837301587301588,
+    "classifier_params": {
+      "n_estimators": 150,
+      "max_depth": 5,
+      "min_samples_split": 2,
+      "min_samples_leaf": 1,
+      "max_features": null,
+      "bootstrap": false,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 2,
+    "classifier": "svm",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.6515873015873016,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 1.0,
+      "gamma": 0.01,
+      "degree": 3,
+      "class_weight": null,
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 2,
+    "classifier": "knn",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.5472222222222222,
+    "classifier_params": {
+      "n_neighbors": 11,
+      "weights": "distance",
+      "metric": "manhattan",
+      "p": 3,
+      "leaf_size": 30
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 3,
+    "classifier": "decision_tree",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.6920634920634922,
+    "classifier_params": {
+      "max_depth": null,
+      "min_samples_split": 4,
+      "min_samples_leaf": 4,
+      "criterion": "gini",
+      "splitter": "best",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 3,
+    "classifier": "random_forest",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.5777777777777778,
+    "classifier_params": {
+      "n_estimators": 200,
+      "max_depth": 5,
+      "min_samples_split": 2,
+      "min_samples_leaf": 2,
+      "max_features": "log2",
+      "bootstrap": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 3,
+    "classifier": "svm",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.6222222222222222,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 100.0,
+      "gamma": 0.1,
+      "degree": 4,
+      "class_weight": "balanced",
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 3,
+    "classifier": "knn",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.5761904761904763,
+    "classifier_params": {
+      "n_neighbors": 15,
+      "weights": "uniform",
+      "metric": "euclidean",
+      "p": 2,
+      "leaf_size": 40
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 4,
+    "classifier": "decision_tree",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.6206349206349207,
+    "classifier_params": {
+      "max_depth": 6,
+      "min_samples_split": 10,
+      "min_samples_leaf": 4,
+      "criterion": "entropy",
+      "splitter": "random",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 4,
+    "classifier": "random_forest",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.6158730158730159,
+    "classifier_params": {
+      "n_estimators": 150,
+      "max_depth": 4,
+      "min_samples_split": 4,
+      "min_samples_leaf": 1,
+      "max_features": "sqrt",
+      "bootstrap": false,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 4,
+    "classifier": "svm",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.6968253968253969,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 100.0,
+      "gamma": 0.1,
+      "degree": 4,
+      "class_weight": "balanced",
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 4,
+    "classifier": "knn",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.6412698412698412,
+    "classifier_params": {
+      "n_neighbors": 11,
+      "weights": "distance",
+      "metric": "minkowski",
+      "p": 3,
+      "leaf_size": 30
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 0,
+    "classifier": "decision_tree",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.6362698412698413,
+    "classifier_params": {
+      "max_depth": 2,
+      "min_samples_split": 6,
+      "min_samples_leaf": 1,
+      "criterion": "gini",
+      "splitter": "random",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 0,
+    "classifier": "random_forest",
+    "anova_k": 27,
+    "anova_k_fraction": 0.75,
+    "inner_cv_score": 0.5893650793650794,
+    "classifier_params": {
+      "n_estimators": 150,
+      "max_depth": 5,
+      "min_samples_split": 4,
+      "min_samples_leaf": 1,
+      "max_features": null,
+      "bootstrap": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 0,
+    "classifier": "svm",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.6225396825396826,
+    "classifier_params": {
+      "kernel": "linear",
+      "C": 0.1,
+      "gamma": "scale",
+      "degree": 3,
+      "class_weight": "balanced",
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 0,
+    "classifier": "knn",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.5757142857142857,
+    "classifier_params": {
+      "n_neighbors": 15,
+      "weights": "distance",
+      "metric": "manhattan",
+      "p": 3,
+      "leaf_size": 30
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 1,
+    "classifier": "decision_tree",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.621825396825397,
+    "classifier_params": {
+      "max_depth": 6,
+      "min_samples_split": 6,
+      "min_samples_leaf": 2,
+      "criterion": "entropy",
+      "splitter": "random",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 1,
+    "classifier": "random_forest",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.5827777777777777,
+    "classifier_params": {
+      "n_estimators": 150,
+      "max_depth": 5,
+      "min_samples_split": 2,
+      "min_samples_leaf": 1,
+      "max_features": null,
+      "bootstrap": false,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 1,
+    "classifier": "svm",
+    "anova_k": 27,
+    "anova_k_fraction": 0.75,
+    "inner_cv_score": 0.6122222222222223,
+    "classifier_params": {
+      "kernel": "linear",
+      "C": 0.1,
+      "gamma": 0.01,
+      "degree": 2,
+      "class_weight": "balanced",
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 1,
+    "classifier": "knn",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.6415873015873017,
+    "classifier_params": {
+      "n_neighbors": 11,
+      "weights": "distance",
+      "metric": "manhattan",
+      "p": 3,
+      "leaf_size": 30
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 2,
+    "classifier": "decision_tree",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.5623015873015874,
+    "classifier_params": {
+      "max_depth": null,
+      "min_samples_split": 4,
+      "min_samples_leaf": 1,
+      "criterion": "gini",
+      "splitter": "random",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 2,
+    "classifier": "random_forest",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.6196428571428572,
+    "classifier_params": {
+      "n_estimators": 150,
+      "max_depth": 2,
+      "min_samples_split": 6,
+      "min_samples_leaf": 4,
+      "max_features": null,
+      "bootstrap": false,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 2,
+    "classifier": "svm",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.6448412698412699,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 1.0,
+      "gamma": 0.01,
+      "degree": 3,
+      "class_weight": null,
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 2,
+    "classifier": "knn",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.6313492063492063,
+    "classifier_params": {
+      "n_neighbors": 11,
+      "weights": "distance",
+      "metric": "manhattan",
+      "p": 3,
+      "leaf_size": 30
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 3,
+    "classifier": "decision_tree",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.673015873015873,
+    "classifier_params": {
+      "max_depth": 4,
+      "min_samples_split": 2,
+      "min_samples_leaf": 1,
+      "criterion": "entropy",
+      "splitter": "random",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 3,
+    "classifier": "random_forest",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.6301587301587303,
+    "classifier_params": {
+      "n_estimators": 50,
+      "max_depth": 5,
+      "min_samples_split": 4,
+      "min_samples_leaf": 2,
+      "max_features": "log2",
+      "bootstrap": false,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 3,
+    "classifier": "svm",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.6793650793650793,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 1.0,
+      "gamma": 0.01,
+      "degree": 3,
+      "class_weight": null,
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 3,
+    "classifier": "knn",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.6253968253968255,
+    "classifier_params": {
+      "n_neighbors": 11,
+      "weights": "distance",
+      "metric": "minkowski",
+      "p": 3,
+      "leaf_size": 30
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 4,
+    "classifier": "decision_tree",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.7301587301587301,
+    "classifier_params": {
+      "max_depth": 4,
+      "min_samples_split": 2,
+      "min_samples_leaf": 4,
+      "criterion": "gini",
+      "splitter": "best",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 4,
+    "classifier": "random_forest",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.7682539682539682,
+    "classifier_params": {
+      "n_estimators": 150,
+      "max_depth": 4,
+      "min_samples_split": 4,
+      "min_samples_leaf": 1,
+      "max_features": "sqrt",
+      "bootstrap": false,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 4,
+    "classifier": "svm",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.707936507936508,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 10.0,
+      "gamma": 0.01,
+      "degree": 4,
+      "class_weight": "balanced",
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 4,
+    "classifier": "knn",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.7222222222222222,
+    "classifier_params": {
+      "n_neighbors": 3,
+      "weights": "distance",
+      "metric": "manhattan",
+      "p": 2,
+      "leaf_size": 30
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 0,
+    "classifier": "decision_tree",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.5984126984126984,
+    "classifier_params": {
+      "max_depth": 6,
+      "min_samples_split": 4,
+      "min_samples_leaf": 1,
+      "criterion": "entropy",
+      "splitter": "best",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 0,
+    "classifier": "random_forest",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.6468253968253969,
+    "classifier_params": {
+      "n_estimators": 150,
+      "max_depth": 5,
+      "min_samples_split": 2,
+      "min_samples_leaf": 1,
+      "max_features": null,
+      "bootstrap": false,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 0,
+    "classifier": "svm",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.6473015873015874,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 1.0,
+      "gamma": 0.01,
+      "degree": 3,
+      "class_weight": null,
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 0,
+    "classifier": "knn",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.6798412698412699,
+    "classifier_params": {
+      "n_neighbors": 3,
+      "weights": "distance",
+      "metric": "manhattan",
+      "p": 2,
+      "leaf_size": 30
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 1,
+    "classifier": "decision_tree",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.6164285714285714,
+    "classifier_params": {
+      "max_depth": 6,
+      "min_samples_split": 10,
+      "min_samples_leaf": 4,
+      "criterion": "entropy",
+      "splitter": "random",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 1,
+    "classifier": "random_forest",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.6795238095238098,
+    "classifier_params": {
+      "n_estimators": 50,
+      "max_depth": 5,
+      "min_samples_split": 4,
+      "min_samples_leaf": 2,
+      "max_features": "log2",
+      "bootstrap": false,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 1,
+    "classifier": "svm",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.5682539682539683,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 1.0,
+      "gamma": "scale",
+      "degree": 4,
+      "class_weight": null,
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 1,
+    "classifier": "knn",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.6256349206349207,
+    "classifier_params": {
+      "n_neighbors": 15,
+      "weights": "uniform",
+      "metric": "manhattan",
+      "p": 2,
+      "leaf_size": 10
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 2,
+    "classifier": "decision_tree",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.6071428571428572,
+    "classifier_params": {
+      "max_depth": null,
+      "min_samples_split": 6,
+      "min_samples_leaf": 2,
+      "criterion": "entropy",
+      "splitter": "best",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 2,
+    "classifier": "random_forest",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.6281746031746033,
+    "classifier_params": {
+      "n_estimators": 50,
+      "max_depth": null,
+      "min_samples_split": 6,
+      "min_samples_leaf": 1,
+      "max_features": "log2",
+      "bootstrap": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 2,
+    "classifier": "svm",
+    "anova_k": 36,
+    "anova_k_fraction": 1.0,
+    "inner_cv_score": 0.686904761904762,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 1.0,
+      "gamma": 0.01,
+      "degree": 3,
+      "class_weight": null,
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 2,
+    "classifier": "knn",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.655952380952381,
+    "classifier_params": {
+      "n_neighbors": 11,
+      "weights": "distance",
+      "metric": "manhattan",
+      "p": 3,
+      "leaf_size": 30
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 3,
+    "classifier": "decision_tree",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.6634920634920635,
+    "classifier_params": {
+      "max_depth": null,
+      "min_samples_split": 6,
+      "min_samples_leaf": 2,
+      "criterion": "entropy",
+      "splitter": "best",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 3,
+    "classifier": "random_forest",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.765079365079365,
+    "classifier_params": {
+      "n_estimators": 200,
+      "max_depth": 2,
+      "min_samples_split": 4,
+      "min_samples_leaf": 1,
+      "max_features": null,
+      "bootstrap": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 3,
+    "classifier": "svm",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.6603174603174603,
+    "classifier_params": {
+      "kernel": "linear",
+      "C": 0.1,
+      "gamma": "scale",
+      "degree": 3,
+      "class_weight": "balanced",
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 3,
+    "classifier": "knn",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.580952380952381,
+    "classifier_params": {
+      "n_neighbors": 15,
+      "weights": "distance",
+      "metric": "manhattan",
+      "p": 3,
+      "leaf_size": 30
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 4,
+    "classifier": "decision_tree",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.6238095238095239,
+    "classifier_params": {
+      "max_depth": null,
+      "min_samples_split": 6,
+      "min_samples_leaf": 2,
+      "criterion": "entropy",
+      "splitter": "best",
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 4,
+    "classifier": "random_forest",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.6476190476190476,
+    "classifier_params": {
+      "n_estimators": 200,
+      "max_depth": 2,
+      "min_samples_split": 4,
+      "min_samples_leaf": 1,
+      "max_features": null,
+      "bootstrap": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 4,
+    "classifier": "svm",
+    "anova_k": 9,
+    "anova_k_fraction": 0.25,
+    "inner_cv_score": 0.6126984126984126,
+    "classifier_params": {
+      "kernel": "poly",
+      "C": 1.0,
+      "gamma": "scale",
+      "degree": 3,
+      "class_weight": "balanced",
+      "probability": true,
+      "random_state": 42
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 4,
+    "classifier": "knn",
+    "anova_k": 18,
+    "anova_k_fraction": 0.5,
+    "inner_cv_score": 0.7031746031746032,
+    "classifier_params": {
+      "n_neighbors": 11,
+      "weights": "distance",
+      "metric": "manhattan",
+      "p": 3,
+      "leaf_size": 30
+    }
+  }
+]

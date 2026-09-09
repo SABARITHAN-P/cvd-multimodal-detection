@@ -1,0 +1,63 @@
+# Hyperparameter Tuning Study -- Thesis Figure Generation Configuration
+# Reads only the already-completed evaluation outputs (frozen pre-tuning
+# results on main + this study's post-tuning results). Never re-runs
+# feature extraction, evaluation, or the tuning search itself.
+
+representations:
+  - name: "Baseline (12D)"
+    pre_dir: "outputs/evaluation/fundus"
+    post_dir: "outputs/evaluation/fundus_tuned"
+    features_dir: "outputs/features/fundus"
+    color: "#7f7f7f"
+  - name: "Hybrid (24D)"
+    pre_dir: "outputs/evaluation/fundus_hybrid"
+    post_dir: "outputs/evaluation/fundus_hybrid_tuned"
+    features_dir: "outputs/features/fundus_hybrid"
+    color: "#1f77b4"
+  - name: "RGB (36D)"
+    pre_dir: "outputs/evaluation/fundus_rgb"
+    post_dir: "outputs/evaluation/fundus_rgb_tuned"
+    features_dir: "outputs/features/fundus_rgb"
+    color: "#d62728"
+
+final_model:
+  representation: "Hybrid (24D)"
+  classifier: "knn"
+
+classifiers: ["decision_tree", "random_forest", "svm", "knn"]
+significance_metrics: ["roc_auc", "mcc", "balanced_accuracy"]
+significance_alpha: 0.05
+
+# Measured wall-clock time for the nested-CV tuning search itself (minutes),
+# read from the tuning run's own log timestamps (see
+# outputs/evaluation/*_tuned/ generation log). The untuned pipeline's
+# classifier-fitting stage was not separately logged (it completes in
+# well under a minute per representation, with no persisted timestamp),
+# so it is intentionally NOT plotted as a runtime bar to avoid fabricating
+# a value -- only the measured tuning runtime is shown.
+tuning_runtime_minutes:
+  "Baseline (12D)": 7.45
+  "Hybrid (24D)": 7.50
+  "RGB (36D)": 8.23
+
+# Classifier fits performed: exact counts derived from the tuning
+# methodology (15 candidates x 3 inner folds + 1 final refit = 46 fits
+# per classifier per outer fold; 4 classifiers x 25 outer folds = 4,600
+# fits per representation) versus the untuned pipeline (1 fit per
+# classifier per outer fold x 4 classifiers x 25 outer folds = 100 fits
+# per representation).
+fits_per_representation:
+  untuned: 100
+  tuned: 4600
+
+# Independently-verified dataset composition (re-derived from the fold-0
+# feature table's patient_id/label columns, cross-checked against the
+# corrected technical report). Used only to validate consistency before
+# figures are saved -- never rendered as an assumed/fabricated value.
+expected_patient_counts:
+  total_excel: 101
+  usable: 97
+  normal: 78
+  abnormal: 19
+
+output_dir: "outputs/evaluation/comparison_tuning"
