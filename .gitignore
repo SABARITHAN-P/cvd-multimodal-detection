@@ -100,3 +100,4 @@ outputs/models/*
 # fully regenerable plot images (regenerate via run_visualization /
 # run_fundus_*_ablation) are not.
 outputs/evaluation/*/plots/
+outputs/evaluation/fundus_ors_emd/*/plots/

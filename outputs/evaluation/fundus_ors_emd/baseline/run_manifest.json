@@ -1,0 +1,18 @@
+{
+  "representation": "baseline",
+  "views": [
+    "OD",
+    "OS",
+    "DG",
+    "SG"
+  ],
+  "n_patients": 97,
+  "n_unique_pairs": 4656,
+  "emd_range": {
+    "min": 7.355926601679409e-05,
+    "max": 0.001312881782792252,
+    "mean": 0.0004214453326243497
+  },
+  "alpha": 0.5,
+  "leakage_audit_passed": true
+}

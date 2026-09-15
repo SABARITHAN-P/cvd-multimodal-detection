@@ -1,0 +1,22 @@
+{
+  "representation": "hybrid",
+  "views": [
+    "OD_R",
+    "OD_G",
+    "OD_B",
+    "OS_R",
+    "OS_G",
+    "OS_B",
+    "DG",
+    "SG"
+  ],
+  "n_patients": 97,
+  "n_unique_pairs": 4656,
+  "emd_range": {
+    "min": 0.00011208597641449835,
+    "max": 0.0010596498419557017,
+    "mean": 0.00039263100217760147
+  },
+  "alpha": 0.5,
+  "leakage_audit_passed": true
+}
