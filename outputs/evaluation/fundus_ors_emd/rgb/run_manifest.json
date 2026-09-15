@@ -1,0 +1,26 @@
+{
+  "representation": "rgb",
+  "views": [
+    "OD_R",
+    "OD_G",
+    "OD_B",
+    "OS_R",
+    "OS_G",
+    "OS_B",
+    "DG_R",
+    "DG_G",
+    "DG_B",
+    "SG_R",
+    "SG_G",
+    "SG_B"
+  ],
+  "n_patients": 97,
+  "n_unique_pairs": 4656,
+  "emd_range": {
+    "min": 0.00010282049166662574,
+    "max": 0.0011435691575990932,
+    "mean": 0.0004023920854516402
+  },
+  "alpha": 0.5,
+  "leakage_audit_passed": true
+}

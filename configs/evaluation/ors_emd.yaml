@@ -1,0 +1,75 @@
+# Optimal Representative Selection via Pairwise EMD (ORS-EMD) -- Experiment Config
+# =========================================================================================
+# Supervisor-requested adaptation of the pairwise-EMD / optimal-representative-selection
+# concept (EEG breakfast/EMD paper, Sections II-C/II-D) to the frozen Fundus FFT + EMD
+# spectral representation. See src/evaluation/ors_emd.py for the full methodology,
+# leakage-safety design, and the [0,1]-boundedness proof for the composite-divergence
+# formula. This experiment is completely separate from, and does not modify, the frozen
+# thesis pipeline, its configs, or its results.
+
+alpha: 0.5          # paper's value; NEVER tuned on validation performance
+random_seed: 42
+
+paths:
+  excel_metadata: "datasets/fundus_aiims/CVD PROJECT DATA (FUNDUS+ECG)/CVD PROJECT DATA (FUNDUS+ECG).xlsx"
+  preprocessing_manifest: "datasets/processed/fundus/manifest_fundus_processed.csv"
+  rgb_channels_dir: "datasets/processed/fundus_rgb"   # already-materialized RGB/Hybrid pseudo-view PNGs; read-only, never regenerated here
+
+# Identical to configs/features/fundus_features.yaml's bands (kept, not re-derived,
+# per "do not invent a new preprocessing method").
+frequency_bands:
+  - name: "low"
+    r_min: 0.00
+    r_max: 0.15
+    bins: 20
+  - name: "mid"
+    r_min: 0.15
+    r_max: 0.50
+    bins: 30
+  - name: "high"
+    r_min: 0.50
+    r_max: 1.00
+    bins: 30
+
+# frozen_features_root points at the already-completed feature-extraction CV folds --
+# ONLY their patient_id/label columns are read (to reuse the exact same 25 patient-level
+# splits, seed=42), never their 12/24/36-D EMD-to-healthy-pool feature values.
+representations:
+  baseline:
+    frozen_features_root: "outputs/features/fundus"
+    output_dir: "outputs/evaluation/fundus_ors_emd/baseline"
+  hybrid:
+    frozen_features_root: "outputs/features/fundus_hybrid"
+    output_dir: "outputs/evaluation/fundus_ors_emd/hybrid"
+  rgb:
+    frozen_features_root: "outputs/features/fundus_rgb"
+    output_dir: "outputs/evaluation/fundus_ors_emd/rgb"
+
+cross_validation:
+  n_splits: 5
+  n_repeats: 5
+
+classifiers: ["decision_tree", "random_forest", "svm", "knn"]
+
+# Experiment B classifier hyperparameters: identical to the frozen thesis pipeline's
+# own defaults (configs/evaluation/fundus_evaluation.yaml) -- no new tuning, so any
+# performance difference is attributable only to the input features, not extra tuning
+# advantage.
+classifier_params:
+  decision_tree: {max_depth: 3, min_samples_split: 2, random_state: 42}
+  random_forest: {n_estimators: 50, max_depth: 3, random_state: 42}
+  svm: {kernel: "rbf", C: 1.0, gamma: "scale", probability: true, random_state: 42}
+  knn: {n_neighbors: 3, metric: "euclidean"}
+
+feature_selection:
+  anova:
+    enabled: true
+    config_path: "configs/optimization/anova.yaml"
+  pca:
+    enabled: true
+    config_path: "configs/optimization/pca.yaml"
+
+smote:
+  enabled: true
+  k_neighbors: 5
+  random_state: 42

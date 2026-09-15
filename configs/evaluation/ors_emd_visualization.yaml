@@ -1,0 +1,21 @@
+# ORS-EMD Experiment -- Per-Representation Figure Generation Configuration
+# =========================================================================
+# Reads the already-completed frozen (old) and ORS-EMD (new) evaluation
+# outputs and renders one plots/ folder per representation, mirroring the
+# layout already used by the frozen evaluation pipeline
+# (outputs/evaluation/fundus/plots/, fundus_hybrid/plots/, fundus_rgb/plots/).
+# Never re-runs feature extraction, evaluation, or the ORS-EMD experiment.
+
+classifiers: ["decision_tree", "random_forest", "svm", "knn"]
+metrics: ["accuracy", "precision", "recall", "specificity", "f1_score", "roc_auc", "balanced_accuracy", "mcc"]
+
+representations:
+  baseline:
+    ors_emd_dir: "outputs/evaluation/fundus_ors_emd/baseline"
+    plot_output_dir: "outputs/evaluation/fundus_ors_emd/baseline/plots"
+  hybrid:
+    ors_emd_dir: "outputs/evaluation/fundus_ors_emd/hybrid"
+    plot_output_dir: "outputs/evaluation/fundus_ors_emd/hybrid/plots"
+  rgb:
+    ors_emd_dir: "outputs/evaluation/fundus_ors_emd/rgb"
+    plot_output_dir: "outputs/evaluation/fundus_ors_emd/rgb/plots"
