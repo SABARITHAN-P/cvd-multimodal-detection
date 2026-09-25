@@ -1,8 +1,25 @@
-# Echo Frame-Level Feature Extraction Configuration (Module 3)
 # Echo Frame-Level Handcrafted Spatial Feature Extraction Configuration (Module 3)
+#
+# Consumed by src/feature_extraction/echo/frame_features.py. This file
+# previously had duplicate top-level keys within each block (a config defect
+# flagged repeatedly during design review); it has been consolidated into
+# single, unambiguous blocks below. The *effective* values this defect used
+# to resolve to (PyYAML: later key wins) were verified, by direct inspection,
+# to already match everything below except the two new keys added under
+# "Intensity normalization contract" -- no feature list or GLCM
+# distance/angle/property/level value has changed.
+#
+# Intensity normalization contract (locked): Echo preprocessing normalizes
+# every frame with per-frame/per-video min-max normalization to a fixed
+# [0, 1] output range (see docs/echo_preprocessing_design.md, Sec. 6 step 5
+# -- CONFIRMED). This is a purely intra-sample statistic (that frame/video's
+# own min and max), never a cross-patient statistic, so it needs no
+# training-fold scoping. The histogram_intensity_range and glcm_texture's
+# intensity_range below are therefore FIXED constants matching that output
+# range, not values derived adaptively per frame or per video.
+
 first_order_stats:
   enabled: true
-  metrics: ["mean", "variance", "skewness", "kurtosis", "energy", "entropy"]
   metrics:
     - "mean"
     - "variance"
@@ -11,16 +28,19 @@ first_order_stats:
     - "kurtosis"
     - "energy"
     - "entropy"
+  # "energy" and "entropy" require a histogram of the frame's pixel
+  # intensities (mean/variance/std/skewness/kurtosis do not -- they are
+  # computed directly from the raw pixel values). bins/intensity_range are
+  # fixed and identical for every frame/video/view/patient -- never
+  # recomputed per sample.
+  histogram:
+    bins: 64
+    intensity_range: [0.0, 1.0]
 
 glcm_texture:
   enabled: true
   distances: [1, 2]
-  angles: [0, 1.5707963267948966]  # 0, 90 degrees
-  properties: ["contrast", "homogeneity", "energy", "correlation"]
-  levels: 64  # quantized for efficient frame-by-frame computation
-
   angles: [0.0, 1.5707963267948966] # 0, 90 degrees
-  levels: 64 # Quantized gray levels
   properties:
     - "contrast"
     - "homogeneity"
@@ -28,3 +48,9 @@ glcm_texture:
     - "correlation"
     - "dissimilarity"
     - "ASM"
+  levels: 64 # quantized gray levels for the co-occurrence matrix
+  # Intensity range the frame is quantized into `levels` gray levels from.
+  # Fixed [0, 1] (see the module-level note above), matching the
+  # first_order_stats.histogram.intensity_range -- both consume the same
+  # normalized-frame convention.
+  intensity_range: [0.0, 1.0]

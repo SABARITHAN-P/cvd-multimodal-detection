@@ -1,0 +1,5 @@
+video_id,patient_id,view,resolution,header_fps,codec,bit_depth,header_frames,decoded_frames,frame_count_matches_header,all_frames_decoded,all_black_frames,mean_intensity_min,mean_intensity_max,mean_frame_to_frame_abs_diff,max_frame_to_frame_abs_diff,cycle_start,cycle_end,corruption_evidence,disposition
+ES00071 N_4CH_3,ES000071,A4C,974x604,60.002,MJPG,24,136,136,True,True,0,82.08,83.94,1.631,2.16,1,73,none found,"retain, with quality flag"
+ES00079 N_4CH_1,ES000079,A4C,1024x768,30.0,RGB(uncompressed),32,47,47,True,True,0,14.76,17.47,3.594,4.439,1,24,none found,"retain, with quality flag"
+ES00071 N_CH2_1,ES000071,A2C,800x600,30.0,RGB(uncompressed),24,92,92,True,True,0,18.1,21.45,2.381,3.082,48,92,none found,"retain, with quality flag"
+ES00079 N_2CH_1,ES000079,A2C,1024x768,30.0,RGB(uncompressed),24,47,47,True,True,0,14.64,16.62,2.991,3.762,4,26,none found,"retain, with quality flag"

@@ -1,0 +1,55 @@
+{
+  "rule": "video is non-MI iff all six segment labels are non-MI, else MI (COMPARE.m: sum(codes)==6 => normal)",
+  "A4C": {
+    "videos": 162,
+    "segment_value_counts": {
+      "MI": 264,
+      "non-MI": 708
+    },
+    "video_label_counts": {
+      "MI": 93,
+      "non-MI": 69
+    },
+    "comparecm_rule_equals_any_mi_rule_per_video": true,
+    "videos_without_sheet_row": 0
+  },
+  "A2C": {
+    "videos": 160,
+    "segment_value_counts": {
+      "non-MI": 697,
+      "MI": 263
+    },
+    "video_label_counts": {
+      "non-MI": 80,
+      "MI": 80
+    },
+    "comparecm_rule_equals_any_mi_rule_per_video": true,
+    "videos_without_sheet_row": 0
+  },
+  "readme_expectation": {
+    "A4C": {
+      "MI": 93,
+      "non-MI": 69
+    },
+    "A2C": {
+      "MI": 80,
+      "non-MI": 80
+    }
+  },
+  "matches_readme": {
+    "A4C": {
+      "MI": true,
+      "non-MI": true
+    },
+    "A2C": {
+      "MI": true,
+      "non-MI": true
+    }
+  },
+  "labels_mat_shipped_with_dataset": false,
+  "patients": 162,
+  "videos": 322,
+  "disagreements": 35,
+  "duplicate_groups": 4,
+  "near_duplicate_candidate_pairs": 2
+}

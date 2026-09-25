@@ -1,0 +1,5 @@
+rule,patients_in_manifest,patients_labelled,MI,non_MI,MI_pct,non_MI_pct,majority_class_share_pct,imbalance_ratio_majority_to_minority,undefined_or_excluded,undefined,excluded_discordant,excluded_single_view,labelled_a4c_only,labelled_a2c_only,labelled_dual_view,discordant_included,discordant_excluded,cv5_val_MI_per_fold,cv5_val_nonMI_per_fold,cv5_train_MI_per_fold,cv5_train_nonMI_per_fold,sensitivity_ci95_halfwidth_at_p0.5_pooled,specificity_ci95_halfwidth_at_p0.5_pooled
+A,162,162,93,69,57.41,42.59,57.41,1.348,0,0,0,0,2,0,160,35,0,18-19,13-14,74-75,55-56,0.1,0.115
+B,162,162,105,57,64.81,35.19,64.81,1.842,0,0,0,0,2,0,160,35,0,21-21,11-12,84-84,45-46,0.094,0.126
+C,162,160,68,92,42.5,57.5,57.5,1.353,2,2,0,0,0,0,160,35,0,13-14,18-19,54-55,73-74,0.116,0.1
+D,162,125,68,57,54.4,45.6,54.4,1.193,37,0,35,2,0,0,125,0,35,13-14,11-12,54-55,45-46,0.116,0.126
