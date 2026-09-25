@@ -1,0 +1,7 @@
+label,n,flagged_MI,flagged_nonMI,unflagged_MI,unflagged_nonMI,fisher_odds_ratio,fisher_p
+A4C video label,162,18,51,75,18,0.0847,3.45e-12
+A2C video label,160,0,69,80,11,0.0,1.03e-33
+Rule A label,162,18,51,75,18,0.0847,3.45e-12
+Rule B label,162,18,51,87,6,0.0243,4.79e-20
+Rule C label,160,0,69,68,23,0.0,1.42e-25
+Rule D label,125,0,51,68,6,0.0,9.89e-29

@@ -123,6 +123,7 @@ Raw Image/Video -> Data Ingestion -> Preprocessing -> Feature Extraction -> Feat
 - Postponed to Phase 2.
 - Planned Input: Ultrasound video cine loops / stills.
 - Planned Processing: LV sector cone masking, first-order statistics, GLCM texture, Horizontal Visibility Graphs (HVG), and HIM distance calculation.
+- Patient-Level Representation (methodology decision, see `docs/echo_feature_extraction_design.md`): each view (A4C, A2C) independently yields a 31-dimensional HIM feature vector (7 first-order + 24 GLCM channels); patients with both views are represented by direct concatenation into a **62-dimensional patient-level vector** (dims 1-31 = A4C, dims 32-62 = A2C, no averaging/pooling across views). Patients without a main A2C (2 A4C-only + 30 TAU-extension patients) are retained in the Echo manifest but excluded from this two-view matrix (primary cohort: 130 patients) (mirrors the Fundus `MISSING_REQUIRED_VIEW` policy, §12), never zero-filled, duplicated, fabricated, or imputed.
 
 ## 13. Fusion Pipeline
 
@@ -242,6 +243,7 @@ Classifiers must evaluate and report:
 - Decision 006: Patient-level splitting only (never image or frame level).
 - Decision 007: Healthy Reference Population constructed exclusively from Normal patients in the training fold during cross-validation.
 - Decision 008: Fundus feature representation consists of a 12-dimensional vector (4 required views $\times$ 3 frequency regions).
+- Decision 009: Echo patient-level feature representation is a 62-dimensional vector formed by direct concatenation of the A4C 31-dimensional HIM vector and the A2C 31-dimensional HIM vector (dims 1-31 = A4C, dims 32-62 = A2C). The primary two-view cohort is the HMC-QU patients with BOTH a main A4C and a main A2C (`HMC-QU/A2C`) video: 130 patients, a 130 x 62 matrix. Two patients have A4C only (`ES000026`, `ES000130`), and 30 patients have A2C only as a `HMC-QU-TAU/2CH_Extension` clip (no main A2C); TAU stays separate from the primary cohort and is never treated as a main A2C (D5). All 32 are retained in the Echo dataset manifest but excluded from this two-view 62-D feature matrix, since no genuine main A2C representation exists for them; a missing A2C is never zero-filled, duplicated from A4C, fabricated, or imputed.
 
 ## 26. Known Limitations
 

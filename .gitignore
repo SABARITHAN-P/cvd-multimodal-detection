@@ -77,6 +77,10 @@ desktop.ini
 datasets/processed/*
 !datasets/processed/.gitkeep
 
+# Raw HMC-QU Echo dataset (~14 GB, Kaggle release): immutable raw input, never
+# committed. See docs/echo_dataset_audit.md R10 / D9.
+datasets/HMC-QU*/
+
 outputs/cache/*
 !outputs/cache/.gitkeep
 
