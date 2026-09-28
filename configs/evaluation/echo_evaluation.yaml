@@ -1,0 +1,67 @@
+# Echo Phase 2: Classical ML Evaluation Configuration (baseline run, Decision 012/013)
+# Consumes the fold outputs produced by src/feature_extraction/echo/echo_cv_feature_pipeline.py
+# (outputs/features/echo/repeat_0/fold_{0..4}/{train,val}_features.csv).
+#
+# Strict per-fold pipeline order (never reordered), identical discipline to the Fundus
+# branch's configs/evaluation/fundus_evaluation.yaml:
+#   StandardScaler -> ANOVA -> PCA -> SMOTE -> Classifier
+# All steps are fit on the training split only and applied (transform-only) to validation.
+#
+# Reused UNCHANGED from the Fundus config (both are dimension-independent / generic
+# defaults, not Fundus-specific assumptions): PCA (configs/optimization/pca.yaml,
+# variance_threshold is a ratio, not an absolute feature count), SMOTE settings,
+# classifier whitelist + hyperparameters, metrics list, reporting settings.
+#
+# Echo-specific (Decision 013): ANOVA uses configs/optimization/anova_echo.yaml
+# (k_features=31), not the Fundus branch's anova.yaml (k_features=15, sized around
+# Fundus's 16-patient ICU cohort -- not transferable to Echo's 62-D space).
+
+random_seed: 42
+
+paths:
+  features_root: "outputs/features/echo"
+  output_dir: "outputs/evaluation/echo"
+
+feature_selection:
+  anova:
+    enabled: true
+    config_path: "configs/optimization/anova_echo.yaml"
+  pca:
+    enabled: true
+    config_path: "configs/optimization/pca.yaml"
+
+smote:
+  enabled: true
+  k_neighbors: 5
+  random_state: 42
+
+classifiers:
+  - name: "decision_tree"
+    params:
+      max_depth: 3
+      min_samples_split: 2
+      random_state: 42
+  - name: "random_forest"
+    params:
+      n_estimators: 50
+      max_depth: 3
+      random_state: 42
+  - name: "svm"
+    params:
+      kernel: "rbf"
+      C: 1.0
+      gamma: "scale"
+      probability: true
+      random_state: 42
+  - name: "knn"
+    params:
+      n_neighbors: 3
+      metric: "euclidean"
+
+metrics: ["accuracy", "precision", "recall", "specificity", "f1_score", "roc_auc", "balanced_accuracy", "mcc"]
+
+reporting:
+  confidence_level: 0.95
+  save_predictions: true
+  save_roc_curve_data: true
+  plot_roc_curves: true

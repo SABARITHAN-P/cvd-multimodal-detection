@@ -1,0 +1,13 @@
+# ANOVA Feature Selection Configuration -- ECHO branch (Decision 013)
+#
+# Echo-specific: the existing configs/optimization/anova.yaml's k_features=15 was sized
+# around Fundus's 16-patient reserved ICU validation cohort, not around Fundus's 12-D
+# feature space -- for Fundus's 12 features it clamps to k=12 and is effectively a no-op.
+# Applying k=15 unchanged to Echo's 62-D feature space would instead perform a real,
+# consequential 62->15 reduction with no methodological justification for Echo. k=31 is an
+# explicit, approved Echo-specific baseline value (half of the 62-D space), not tuned or
+# optimized in this run -- see CLAUDE.md Decision 013.
+method: "anova"
+selection_strategy: "k_best"
+k_features: 31
+score_func: "f_classif"

@@ -1,1 +1,6 @@
 ﻿# Configuration: echo.yaml
+# Top-level Echo pipeline orchestration config, mirroring configs/fundus.yaml's shape.
+
+feature_extraction:
+  cv_config_path: "configs/features/echo_cv.yaml"
+

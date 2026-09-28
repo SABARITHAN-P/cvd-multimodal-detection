@@ -1,0 +1,5 @@
+{
+  "n_folds": 5,
+  "n_classifiers": 4,
+  "seed": 42
+}

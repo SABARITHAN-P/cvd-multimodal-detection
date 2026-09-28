@@ -1,25 +1,34 @@
-# Echo Temporal & Graph-HIM Calculation Configuration (Module 4 - ECHO ONLY)
 # Echo Temporal & Graph-HIM Calculation Configuration (Module 4)
+#
+# NOT CURRENTLY CONSUMED BY ANY CODE. Every value below is documentation only: the
+# actual frozen implementation hardcodes these as Python constants rather than reading
+# this file --
+#   temporal.interpolation_length: hardcoded as SEQUENCE_LENGTH=50 in
+#     src/feature_extraction/echo/temporal_resampling.py
+#   hvg.*: src/feature_extraction/echo/hvg.py always builds an unweighted, undirected
+#     horizontal visibility graph -- there is no other mode to configure
+#   him_distance.*: DEFAULT_XI=1.0, DEFAULT_GAMMA=0.4752742 in
+#     src/feature_extraction/echo/him_distance.py (NOTE: this file previously listed
+#     gamma_lorentzian: 0.05, which does not match the frozen default -- removed rather
+#     than left as a misleading value)
+#   healthy_reference.*: src/feature_extraction/echo/healthy_reference.py always selects
+#     one of the supplied training-fold Normal graphs (minimum average pairwise HIM
+#     distance) -- it NEVER builds a synthetic/averaged "mean healthy" graph. The
+#     `reference_graph: "mean_healthy"` key previously in this file directly contradicted
+#     that frozen behavior and has been removed, not just left unused, to avoid misleading
+#     a future reader into thinking synthetic-mean-graph behavior exists or is configurable.
+#
+# Echo CV orchestration parameters (seed, fold count, paths) live in
+# configs/features/echo_cv.yaml, not here.
+
 temporal:
-  interpolation_length: 50  # resamples all echo cine sequences to uniform frame length
-  interpolation_length: 50 # Resamples all echo cine sequences to uniform 50 frames
+  interpolation_length: 50 # documentation only; see note above
 
 hvg:
-  graph_type: "horizontal"  # Horizontal Visibility Graph (HVG)
   graph_type: "horizontal"
   directed: false
   weighted: false
 
 him_distance:
-  alpha_hamming: 1.0        # Weight for local Hamming distance
-  alpha_hamming: 1.0 # Weight for local structural Hamming distance
-  beta_ipsen_mikhailov: 1.0 # Weight for global spectral Ipsen-Mikhailov distance
-  gamma_lorentzian: 0.05    # Lorentzian half-width parameter for spectral density
-  reference_graph: "mean_healthy"  # Baseline reference graph against which HIM distance is computed
-  gamma_lorentzian: 0.05 # Lorentzian half-width parameter for spectral density
-
-healthy_reference:
-  reference_dir: "data/reference/healthy_echo"
-  auto_discover_from_manifest: true
-  manifest_path: "data/processed/manifest.csv"
-  max_healthy_studies: 5
+  alpha_hamming: 1.0
+  beta_ipsen_mikhailov: 1.0

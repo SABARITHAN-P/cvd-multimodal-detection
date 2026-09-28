@@ -1,0 +1,29 @@
+# Echo Cross-Validation Orchestration Configuration
+# Consumed by src/feature_extraction/echo/echo_cv_feature_pipeline.py.
+#
+# FROZEN PROTOCOL (CLAUDE.md Decision 012): 5-fold patient-level StratifiedGroupKFold,
+# single repeat, seed 42. These three values are an approved methodology decision, not
+# an implementation default -- do not change them without a new decision superseding
+# Decision 012. Each of the 130 primary-cohort patients appears in validation exactly
+# once, across exactly 5 folds. Repeated CV (n_repeats > 1) was considered (see Decision
+# 012's rationale) and explicitly NOT adopted for Echo at this stage.
+#
+# HIM parameters (xi, gamma) are intentionally NOT configurable here: they are frozen
+# constants (DEFAULT_XI, DEFAULT_GAMMA) defined in
+# src/feature_extraction/echo/him_distance.py, and the pipeline always uses those values
+# directly. Exposing them here would look like a tuning knob, which the frozen
+# methodology forbids.
+
+cross_validation:
+  n_splits: 5
+  # scikit-learn has no RepeatedStratifiedGroupKFold; if a future decision ever raises
+  # n_repeats above 1, repeats are achieved by re-running StratifiedGroupKFold with
+  # random_state = seed + repeat_index (see echo_cv_feature_pipeline.py's module
+  # docstring). n_repeats=1 means this mechanism is simply never exercised right now.
+  n_repeats: 1
+  seed: 42
+
+paths:
+  manifest_path: "outputs/reports/echo_hmcqu/patient_manifest.csv"
+  frame_features_config: "configs/features/echo_frame_features.yaml"
+  output_dir: "outputs/features/echo"
