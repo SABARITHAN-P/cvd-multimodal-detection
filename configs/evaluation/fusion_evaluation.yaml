@@ -1,0 +1,50 @@
+# 136D Fusion Evaluation Configuration (Decision 022B/022C)
+# Consumes the fold outputs produced by the frozen GW -> Ridge -> concatenation
+# pipeline (src/fusion/gw/, src/fusion/concat_fusion.py) via the evaluation
+# adapter (src/fusion/evaluation_adapter.py::run_fused_fold_classifier).
+#
+# Strict per-fold pipeline order (never reordered; unchanged from the Fundus
+# branch's own convention):
+#   StandardScaler -> ANOVA(k=68) -> PCA -> SMOTE -> Classifier
+# All steps are fit on the training split only and applied (transform-only) to
+# validation. GW/Ridge fold-scoping happens upstream of this config entirely.
+
+random_seed: 42
+
+feature_selection:
+  anova:
+    enabled: true
+    config_path: "configs/optimization/anova_fusion.yaml"   # k=68, Decision 022C
+  pca:
+    enabled: true
+    config_path: "configs/optimization/pca.yaml"             # unchanged, dimension-independent (variance ratio)
+
+smote:
+  enabled: true
+  k_neighbors: 5
+  random_state: 42
+
+classifiers:
+  - name: "decision_tree"
+    params:
+      max_depth: 3
+      min_samples_split: 2
+      random_state: 42
+  - name: "random_forest"
+    params:
+      n_estimators: 50
+      max_depth: 3
+      random_state: 42
+  - name: "svm"
+    params:
+      kernel: "rbf"
+      C: 1.0
+      gamma: "scale"
+      probability: true
+      random_state: 42
+  - name: "knn"
+    params:
+      n_neighbors: 3
+      metric: "euclidean"
+
+metrics: ["accuracy", "precision", "recall", "specificity", "f1_score", "roc_auc", "balanced_accuracy", "mcc"]

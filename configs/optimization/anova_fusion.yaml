@@ -1,0 +1,15 @@
+# ANOVA Feature Selection Configuration -- 136D Fusion branch (Decision 022C)
+#
+# Fusion-specific: neither existing ANOVA config generalizes to the 136D fused
+# representation. configs/optimization/anova.yaml's k=15 was sized around
+# Fundus's 16-patient reserved ICU validation cohort, not Fundus's own 12-D
+# space. configs/optimization/anova_echo.yaml's k=31 is an explicit,
+# dimensionality-based convention: half of Echo's own 62-D feature space.
+# Decision 022C extends that same dimensionality-based convention to the
+# fused representation: Fusion = 136D, 136 / 2 = 68. k=68 is a predefined
+# methodology parameter and is NOT selected using validation/test
+# performance -- see CLAUDE.md Decision 022C and docs/07_feature_fusion.md.
+method: "anova"
+selection_strategy: "k_best"
+k_features: 68
+score_func: "f_classif"

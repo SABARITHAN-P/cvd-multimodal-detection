@@ -1,0 +1,736 @@
+{
+  "status": "PASS",
+  "error": null,
+  "folds": [
+    {
+      "repeat": 0,
+      "fold": 0,
+      "n_train": 77,
+      "n_val": 20,
+      "n_normal_train": 62,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 9.71445146547012e-17,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9864113013878893
+      ],
+      "pca_cumulative_explained_variance": 0.9864113013878893,
+      "pca_min_evr": 0.9864113013878893,
+      "pca_max_evr": 0.9864113013878893,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 0,
+      "fold": 1,
+      "n_train": 77,
+      "n_val": 20,
+      "n_normal_train": 62,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 9.71445146547012e-17,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9728306206881148
+      ],
+      "pca_cumulative_explained_variance": 0.9728306206881148,
+      "pca_min_evr": 0.9728306206881148,
+      "pca_max_evr": 0.9728306206881148,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 0,
+      "fold": 2,
+      "n_train": 78,
+      "n_val": 19,
+      "n_normal_train": 62,
+      "n_abnormal_train": 16,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 9.71445146547012e-17,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9688213915638031
+      ],
+      "pca_cumulative_explained_variance": 0.9688213915638031,
+      "pca_min_evr": 0.9688213915638031,
+      "pca_max_evr": 0.9688213915638031,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 0,
+      "fold": 3,
+      "n_train": 78,
+      "n_val": 19,
+      "n_normal_train": 63,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 1.1102230246251565e-16,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 0.001,
+      "anova_selected_count": 68,
+      "pca_n_components": 2,
+      "pca_component_count_is_1": false,
+      "pca_explained_variance_ratio": [
+        0.9476965251002283,
+        0.027477939293858764
+      ],
+      "pca_cumulative_explained_variance": 0.9751744643940871,
+      "pca_min_evr": 0.027477939293858764,
+      "pca_max_evr": 0.9476965251002283,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 0,
+      "fold": 4,
+      "n_train": 78,
+      "n_val": 19,
+      "n_normal_train": 63,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.42861286636753e-17,
+      "gw_abnormal_row_err": 8.326672684688674e-17,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9560133964402359
+      ],
+      "pca_cumulative_explained_variance": 0.9560133964402359,
+      "pca_min_evr": 0.9560133964402359,
+      "pca_max_evr": 0.9560133964402359,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 1,
+      "fold": 0,
+      "n_train": 77,
+      "n_val": 20,
+      "n_normal_train": 62,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.7755575615628914e-17,
+      "gw_abnormal_row_err": 1.1102230246251565e-16,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9779653172125218
+      ],
+      "pca_cumulative_explained_variance": 0.9779653172125218,
+      "pca_min_evr": 0.9779653172125218,
+      "pca_max_evr": 0.9779653172125218,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 1,
+      "fold": 1,
+      "n_train": 77,
+      "n_val": 20,
+      "n_normal_train": 62,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.7755575615628914e-17,
+      "gw_abnormal_row_err": 9.71445146547012e-17,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9645672496972599
+      ],
+      "pca_cumulative_explained_variance": 0.9645672496972599,
+      "pca_min_evr": 0.9645672496972599,
+      "pca_max_evr": 0.9645672496972599,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 1,
+      "fold": 2,
+      "n_train": 78,
+      "n_val": 19,
+      "n_normal_train": 62,
+      "n_abnormal_train": 16,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.7755575615628914e-17,
+      "gw_abnormal_row_err": 9.71445146547012e-17,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9699275405840657
+      ],
+      "pca_cumulative_explained_variance": 0.9699275405840657,
+      "pca_min_evr": 0.9699275405840657,
+      "pca_max_evr": 0.9699275405840657,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 1,
+      "fold": 3,
+      "n_train": 78,
+      "n_val": 19,
+      "n_normal_train": 63,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 8.326672684688674e-17,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9688117122667447
+      ],
+      "pca_cumulative_explained_variance": 0.9688117122667447,
+      "pca_min_evr": 0.9688117122667447,
+      "pca_max_evr": 0.9688117122667447,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 1,
+      "fold": 4,
+      "n_train": 78,
+      "n_val": 19,
+      "n_normal_train": 63,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 9.71445146547012e-17,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9675220422028954
+      ],
+      "pca_cumulative_explained_variance": 0.9675220422028954,
+      "pca_min_evr": 0.9675220422028954,
+      "pca_max_evr": 0.9675220422028954,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 2,
+      "fold": 0,
+      "n_train": 77,
+      "n_val": 20,
+      "n_normal_train": 62,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 6.938893903907228e-17,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 100.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9771798583942706
+      ],
+      "pca_cumulative_explained_variance": 0.9771798583942706,
+      "pca_min_evr": 0.9771798583942706,
+      "pca_max_evr": 0.9771798583942706,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 2,
+      "fold": 1,
+      "n_train": 77,
+      "n_val": 20,
+      "n_normal_train": 62,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.42861286636753e-17,
+      "gw_abnormal_row_err": 1.1102230246251565e-16,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9759402574869869
+      ],
+      "pca_cumulative_explained_variance": 0.9759402574869869,
+      "pca_min_evr": 0.9759402574869869,
+      "pca_max_evr": 0.9759402574869869,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 2,
+      "fold": 2,
+      "n_train": 78,
+      "n_val": 19,
+      "n_normal_train": 62,
+      "n_abnormal_train": 16,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 1.1102230246251565e-16,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9652523203733536
+      ],
+      "pca_cumulative_explained_variance": 0.9652523203733536,
+      "pca_min_evr": 0.9652523203733536,
+      "pca_max_evr": 0.9652523203733536,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 2,
+      "fold": 3,
+      "n_train": 78,
+      "n_val": 19,
+      "n_normal_train": 63,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 1.249000902703301e-16,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.961654963935854
+      ],
+      "pca_cumulative_explained_variance": 0.961654963935854,
+      "pca_min_evr": 0.961654963935854,
+      "pca_max_evr": 0.961654963935854,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 2,
+      "fold": 4,
+      "n_train": 78,
+      "n_val": 19,
+      "n_normal_train": 63,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 1.249000902703301e-16,
+      "ridge_lambda_normal": 0.001,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9710662377343472
+      ],
+      "pca_cumulative_explained_variance": 0.9710662377343472,
+      "pca_min_evr": 0.9710662377343472,
+      "pca_max_evr": 0.9710662377343472,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 3,
+      "fold": 0,
+      "n_train": 77,
+      "n_val": 20,
+      "n_normal_train": 62,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 1.734723475976807e-17,
+      "gw_abnormal_row_err": 1.1102230246251565e-16,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9817413905477143
+      ],
+      "pca_cumulative_explained_variance": 0.9817413905477143,
+      "pca_min_evr": 0.9817413905477143,
+      "pca_max_evr": 0.9817413905477143,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 3,
+      "fold": 1,
+      "n_train": 77,
+      "n_val": 20,
+      "n_normal_train": 62,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 9.71445146547012e-17,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 2,
+      "pca_component_count_is_1": false,
+      "pca_explained_variance_ratio": [
+        0.9473507513320599,
+        0.02713265712365131
+      ],
+      "pca_cumulative_explained_variance": 0.9744834084557112,
+      "pca_min_evr": 0.02713265712365131,
+      "pca_max_evr": 0.9473507513320599,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 3,
+      "fold": 2,
+      "n_train": 78,
+      "n_val": 19,
+      "n_normal_train": 62,
+      "n_abnormal_train": 16,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 8.326672684688674e-17,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.988397302222144
+      ],
+      "pca_cumulative_explained_variance": 0.988397302222144,
+      "pca_min_evr": 0.988397302222144,
+      "pca_max_evr": 0.988397302222144,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 3,
+      "fold": 3,
+      "n_train": 78,
+      "n_val": 19,
+      "n_normal_train": 63,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 9.71445146547012e-17,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 2,
+      "pca_component_count_is_1": false,
+      "pca_explained_variance_ratio": [
+        0.9484602705872175,
+        0.02498107449528431
+      ],
+      "pca_cumulative_explained_variance": 0.9734413450825018,
+      "pca_min_evr": 0.02498107449528431,
+      "pca_max_evr": 0.9484602705872175,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 3,
+      "fold": 4,
+      "n_train": 78,
+      "n_val": 19,
+      "n_normal_train": 63,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 1.249000902703301e-16,
+      "ridge_lambda_normal": 0.001,
+      "ridge_lambda_abnormal": 100.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9704144821020904
+      ],
+      "pca_cumulative_explained_variance": 0.9704144821020904,
+      "pca_min_evr": 0.9704144821020904,
+      "pca_max_evr": 0.9704144821020904,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 4,
+      "fold": 0,
+      "n_train": 77,
+      "n_val": 20,
+      "n_normal_train": 62,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 9.71445146547012e-17,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 1.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9600058386806533
+      ],
+      "pca_cumulative_explained_variance": 0.9600058386806533,
+      "pca_min_evr": 0.9600058386806533,
+      "pca_max_evr": 0.9600058386806533,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 4,
+      "fold": 1,
+      "n_train": 77,
+      "n_val": 20,
+      "n_normal_train": 62,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 9.71445146547012e-17,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 10.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 2,
+      "pca_component_count_is_1": false,
+      "pca_explained_variance_ratio": [
+        0.9421245811045064,
+        0.028280317054523725
+      ],
+      "pca_cumulative_explained_variance": 0.9704048981590301,
+      "pca_min_evr": 0.028280317054523725,
+      "pca_max_evr": 0.9421245811045064,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 4,
+      "fold": 2,
+      "n_train": 78,
+      "n_val": 19,
+      "n_normal_train": 62,
+      "n_abnormal_train": 16,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 1.249000902703301e-16,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 0.01,
+      "anova_selected_count": 68,
+      "pca_n_components": 2,
+      "pca_component_count_is_1": false,
+      "pca_explained_variance_ratio": [
+        0.9297412775291056,
+        0.06270538168210231
+      ],
+      "pca_cumulative_explained_variance": 0.9924466592112079,
+      "pca_min_evr": 0.06270538168210231,
+      "pca_max_evr": 0.9297412775291056,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 4,
+      "fold": 3,
+      "n_train": 78,
+      "n_val": 19,
+      "n_normal_train": 63,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.42861286636753e-17,
+      "gw_abnormal_row_err": 1.249000902703301e-16,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 100.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9689941952492315
+      ],
+      "pca_cumulative_explained_variance": 0.9689941952492315,
+      "pca_min_evr": 0.9689941952492315,
+      "pca_max_evr": 0.9689941952492315,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    },
+    {
+      "repeat": 4,
+      "fold": 4,
+      "n_train": 78,
+      "n_val": 19,
+      "n_normal_train": 63,
+      "n_abnormal_train": 15,
+      "gw_normal_converged": true,
+      "gw_abnormal_converged": true,
+      "gw_normal_row_err": 2.0816681711721685e-17,
+      "gw_abnormal_row_err": 9.71445146547012e-17,
+      "ridge_lambda_normal": 0.0,
+      "ridge_lambda_abnormal": 1.0,
+      "anova_selected_count": 68,
+      "pca_n_components": 1,
+      "pca_component_count_is_1": true,
+      "pca_explained_variance_ratio": [
+        0.9601643050511248
+      ],
+      "pca_cumulative_explained_variance": 0.9601643050511248,
+      "pca_min_evr": 0.9601643050511248,
+      "pca_max_evr": 0.9601643050511248,
+      "leakage": {
+        "no_val_patient_in_normal_train_ids": true,
+        "no_val_patient_in_abnormal_train_ids": true,
+        "no_t_test_in_genot": true,
+        "both_estimates_generated_for_every_val_patient": true
+      }
+    }
+  ]
+}

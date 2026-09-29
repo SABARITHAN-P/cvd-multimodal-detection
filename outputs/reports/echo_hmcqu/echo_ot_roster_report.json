@@ -1,0 +1,46 @@
+{
+  "decision": "Decision 016 -- Echo OT Roster Construction Methodology",
+  "source_of_truth": "docs/06_optimal_transport.md section 7",
+  "seed": 42,
+  "sampling_function": "python random.Random(seed).shuffle() applied to lexicographically pre-sorted per-class atomic-unit lists",
+  "primary_cohort_size": 130,
+  "T_test_counts": {
+    "Normal": 10,
+    "Abnormal": 16,
+    "total": 26
+  },
+  "T_GENOT_counts": {
+    "Normal": 40,
+    "Abnormal": 64,
+    "total": 104
+  },
+  "R_count": 40,
+  "R_equals_T_GENOT_Normal": true,
+  "T_test_T_GENOT_disjoint": true,
+  "union_equals_primary_130": true,
+  "duplicate_group_assignment": {
+    "DUP03": {
+      "members": [
+        "ES000072",
+        "ES000196"
+      ],
+      "assigned_to": "T_GENOT",
+      "split": false
+    },
+    "DUP02": {
+      "members": [
+        "ES000080",
+        "ES000178"
+      ],
+      "assigned_to": "T_GENOT",
+      "split": false
+    }
+  },
+  "exclusions_validated": {
+    "a4c_only_excluded_by_manifest_filter": true,
+    "tau_a2c_only_excluded_by_manifest_filter": true,
+    "aiims_not_in_manifest": true,
+    "no_qc_flag_exclusion_applied": true
+  },
+  "reproducibility_two_run_check": "PASS -- identical patient-ID lists across two independent runs with seed=42"
+}
