@@ -1,0 +1,11 @@
+# ANOVA Feature Selection Configuration -- 138D ORS-EMD-augmented Fusion
+# branch (new experiment, not part of the frozen Decision 022C pipeline).
+#
+# Extends the same dimensionality-based convention used for the frozen 136D
+# fusion (k=68 = 136/2, Decision 022C) to the 138D ORS-EMD-augmented fused
+# representation: 138 / 2 = 69. k=69 is a predefined methodology parameter,
+# not selected using validation/test performance.
+method: "anova"
+selection_strategy: "k_best"
+k_features: 69
+score_func: "f_classif"

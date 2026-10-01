@@ -34,6 +34,7 @@ from src.fusion.gw.costs import (
     compute_echo_cost_matrix,
     compute_echo_patient_graphs,
     compute_fundus_cost_matrix,
+    compute_fundus_cost_matrix_ors_emd_augmented,
 )
 from src.fusion.gw.pseudo_targets import compute_barycentric_pseudo_targets
 from src.fusion.gw.solver import GWResult, entropic_gw
@@ -88,6 +89,62 @@ def run_class_conditional_gw(
         raise FeatureExtractionError(f"class '{class_label}': need >=2 Echo target patients, got {len(echo_target_ids)}")
 
     C_X = compute_fundus_cost_matrix(fundus_train_ids, fundus_patients_df, fundus_bands_config)
+    C_Y = compute_echo_cost_matrix(echo_target_ids, echo_graphs_by_patient)
+
+    gw_result = entropic_gw(C_X, C_Y, eps=eps, sinkhorn_iters=sinkhorn_iters, marginal_tol=marginal_tol)
+    if not gw_result.converged:
+        raise FeatureExtractionError(
+            f"class '{class_label}': GW did not converge under the strict check "
+            f"(row_err={gw_result.row_marginal_error:.3e}, col_err={gw_result.col_marginal_error:.3e}, "
+            f"degenerate={gw_result.degenerate}, finite={gw_result.finite}); refusing to produce "
+            f"pseudo-targets from an unconverged/invalid coupling."
+        )
+
+    Y = np.stack([echo_target_vectors[pid] for pid in echo_target_ids])
+    pseudo = compute_barycentric_pseudo_targets(gw_result.P, Y)
+    pseudo_dict = {pid: pseudo[i] for i, pid in enumerate(fundus_train_ids)}
+
+    return ClassGWOutput(
+        class_label=class_label,
+        fundus_ids=list(fundus_train_ids),
+        echo_ids=list(echo_target_ids),
+        C_X=C_X, C_Y=C_Y, gw_result=gw_result,
+        pseudo_targets=pseudo_dict,
+    )
+
+
+def run_class_conditional_gw_ors_emd_augmented(
+    class_label: str,
+    fundus_train_ids: Sequence[str],
+    fundus_patients_df: pd.DataFrame,
+    fundus_bands_config: List[Dict],
+    ors_emd_distances: Dict[str, Dict[str, float]],
+    echo_target_ids: Sequence[str],
+    echo_target_vectors: Dict[str, np.ndarray],
+    echo_graphs_by_patient: Dict[str, Dict[str, np.ndarray]],
+    eps: float = 0.01,
+    sinkhorn_iters: int = 200,
+    marginal_tol: float = 1e-6,
+) -> ClassGWOutput:
+    """
+    NEW EXPERIMENT (not part of the frozen Decision 020/021J pipeline): same
+    as `run_class_conditional_gw`, except C_X is built by
+    `compute_fundus_cost_matrix_ors_emd_augmented`, combining the 12 frozen
+    Baseline view-band EMD terms with 2 additional terms from each patient's
+    RGB ORS-EMD representative-distance values (`ors_emd_distances`, produced
+    once per fold by `costs.compute_ors_emd_representative_distances` over
+    BOTH classes together, then sliced here to this class's
+    `fundus_train_ids`). C_Y, the GW solve, convergence check, and pseudo-
+    target computation are all identical to `run_class_conditional_gw`.
+    """
+    if len(fundus_train_ids) < 2:
+        raise FeatureExtractionError(f"class '{class_label}': need >=2 Fundus training patients, got {len(fundus_train_ids)}")
+    if len(echo_target_ids) < 2:
+        raise FeatureExtractionError(f"class '{class_label}': need >=2 Echo target patients, got {len(echo_target_ids)}")
+
+    C_X = compute_fundus_cost_matrix_ors_emd_augmented(
+        fundus_train_ids, fundus_patients_df, fundus_bands_config, ors_emd_distances
+    )
     C_Y = compute_echo_cost_matrix(echo_target_ids, echo_graphs_by_patient)
 
     gw_result = entropic_gw(C_X, C_Y, eps=eps, sinkhorn_iters=sinkhorn_iters, marginal_tol=marginal_tol)

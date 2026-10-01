@@ -23,12 +23,16 @@ from typing import Dict, List, Sequence, Union
 
 import numpy as np
 import pandas as pd
+from scipy.stats import wasserstein_distance
 
 from src.core.exceptions import FeatureExtractionError
 from src.evaluation.ors_emd import (
     baseline_view_paths,
     compute_all_histograms,
+    get_pairwise_emd,
     pairwise_emd,
+    rgb_view_paths,
+    select_representative,
 )
 from src.feature_extraction.fundus.feature_vector import DEFAULT_VIEWS as FUNDUS_BASELINE_VIEWS
 from src.feature_extraction.echo.echo_cv_feature_pipeline import _preprocess_and_extract
@@ -83,6 +87,138 @@ def compute_fundus_cost_matrix(
     for a in range(n):
         for b in range(a + 1, n):
             d = pairwise_emd(histograms[ordered[a]], histograms[ordered[b]], FUNDUS_BASELINE_VIEWS, FUNDUS_BAND_NAMES)
+            C_X[a, b] = d
+            C_X[b, a] = d
+    return C_X
+
+
+# ---------------------------------------------------------------------------
+# ORS-EMD-augmented C_X -- new experiment, NOT part of the frozen Decision 020
+# pipeline. Combines the 12 Baseline view-band EMD terms with 2 additional
+# terms derived from RGB ORS-EMD representative-distance features (the RGB
+# representation, since it obtains the highest observed ROC-AUC of the three
+# ORS-EMD variants), so the GW coupling sees an "augmented 14-D-equivalent"
+# Fundus cost instead of the frozen 12-D-only cost.
+# ---------------------------------------------------------------------------
+
+
+def compute_ors_emd_representative_distances(
+    fold_train_ids: Sequence[str],
+    patients_df: pd.DataFrame,
+    bands_config: List[Dict],
+    rgb_channels_dir: Union[str, Path],
+    normal_train_ids: Sequence[str],
+    abnormal_train_ids: Sequence[str],
+    alpha: float = 0.5,
+    additional_ids: Sequence[str] = (),
+) -> Dict[str, Dict[str, float]]:
+    """
+    Fold-level (both classes together) step: selects the RGB ORS-EMD Normal
+    and Abnormal representatives from `fold_train_ids` only (reusing the
+    existing, unmodified `select_representative`/`get_pairwise_emd`
+    leakage-guarded machinery, exactly as `ors_emd.run_ors_emd_fold` already
+    does for Experiment A/B), then returns every patient's 2-D
+    representative-distance vector `{"d_normal": ..., "d_abnormal": ...}`.
+
+    `additional_ids` (typically this fold's validation patients) are scored
+    against the already-selected representatives out-of-sample -- they never
+    enter `select_representative`'s candidate pools, so representative
+    selection itself only ever sees `fold_train_ids`. This mirrors
+    `ors_emd.run_ors_emd_fold`'s own train-select / val-score split.
+
+    Must be called ONCE per outer fold, on this fold's full training-fold id
+    set (both classes) -- NOT per class -- because representative selection
+    needs the opposite class to compute D_inter. The resulting distances are
+    then consumed per class by `compute_fundus_cost_matrix_ors_emd_augmented`.
+    """
+    if set(normal_train_ids) | set(abnormal_train_ids) != set(fold_train_ids):
+        raise FeatureExtractionError(
+            "normal_train_ids/abnormal_train_ids must partition fold_train_ids exactly"
+        )
+
+    all_ids = list(fold_train_ids) + list(additional_ids)
+    subset = patients_df[patients_df["patient_id"].isin(all_ids)]
+    missing = set(all_ids) - set(subset["patient_id"])
+    if missing:
+        raise FeatureExtractionError(f"Fundus patient(s) not found in patients_df: {sorted(missing)}")
+
+    rgb_paths = rgb_view_paths(subset, rgb_channels_dir)
+    rgb_views = list(rgb_paths[next(iter(rgb_paths))].keys())
+    histograms = compute_all_histograms(rgb_paths, bands_config, rgb_views)
+
+    cache: Dict = {}
+    ordered = list(fold_train_ids)
+    for a in range(len(ordered)):
+        for b in range(a + 1, len(ordered)):
+            i, j = ordered[a], ordered[b]
+            key = (i, j) if i < j else (j, i)
+            cache[key] = pairwise_emd(histograms[i], histograms[j], rgb_views, FUNDUS_BAND_NAMES)
+
+    r_normal, _ = select_representative(cache, list(normal_train_ids), list(abnormal_train_ids), fold_train_ids, alpha)
+    r_abnormal, _ = select_representative(cache, list(abnormal_train_ids), list(normal_train_ids), fold_train_ids, alpha)
+
+    def _distance(pid: str, rep: str) -> float:
+        key = (pid, rep) if pid < rep else (rep, pid)
+        if key in cache:
+            return cache[key]
+        return pairwise_emd(histograms[pid], histograms[rep], rgb_views, FUNDUS_BAND_NAMES)
+
+    return {
+        pid: {"d_normal": _distance(pid, r_normal), "d_abnormal": _distance(pid, r_abnormal)}
+        for pid in all_ids
+    }
+
+
+def compute_fundus_cost_matrix_ors_emd_augmented(
+    patient_ids: Sequence[str],
+    patients_df: pd.DataFrame,
+    bands_config: List[Dict],
+    ors_emd_distances: Dict[str, Dict[str, float]],
+    rgb_channels_dir: Union[str, Path] = "",
+) -> np.ndarray:
+    """
+    Per-class augmented C_X: the mean of the 12 frozen Baseline view-band EMD
+    terms (identical to `compute_fundus_cost_matrix`) PLUS 2 new terms per
+    patient pair -- the absolute difference of each patient's RGB ORS-EMD
+    representative-distance value (`d_normal`, `d_abnormal`), supplied by
+    `compute_ors_emd_representative_distances` for this fold. All 14 terms
+    are averaged with equal weight.
+
+    `ors_emd_distances` must already contain an entry for every id in
+    `patient_ids` (the fold-level distances computed once for both classes).
+    """
+    missing = set(patient_ids) - set(ors_emd_distances)
+    if missing:
+        raise FeatureExtractionError(f"ors_emd_distances missing entry for patient(s): {sorted(missing)}")
+
+    subset = patients_df[patients_df["patient_id"].isin(patient_ids)]
+    missing_df = set(patient_ids) - set(subset["patient_id"])
+    if missing_df:
+        raise FeatureExtractionError(f"Fundus patient(s) not found in patients_df: {sorted(missing_df)}")
+
+    view_paths = baseline_view_paths(subset, rgb_channels_dir)
+    histograms = compute_all_histograms(view_paths, bands_config, FUNDUS_BASELINE_VIEWS)
+
+    ordered = list(patient_ids)
+    n = len(ordered)
+    C_X = np.zeros((n, n), dtype=np.float64)
+    for a in range(n):
+        for b in range(a + 1, n):
+            i, j = ordered[a], ordered[b]
+            baseline_terms: List[float] = []
+            for view in FUNDUS_BASELINE_VIEWS:
+                for band in FUNDUS_BAND_NAMES:
+                    ca, wa = histograms[i][view][band]
+                    cb, wb = histograms[j][view][band]
+                    baseline_terms.append(float(wasserstein_distance(ca, cb, u_weights=wa, v_weights=wb)))
+
+            ors_emd_terms = [
+                abs(ors_emd_distances[i]["d_normal"] - ors_emd_distances[j]["d_normal"]),
+                abs(ors_emd_distances[i]["d_abnormal"] - ors_emd_distances[j]["d_abnormal"]),
+            ]
+            d = float(np.mean(baseline_terms + ors_emd_terms))
+            if np.isnan(d) or np.isinf(d):
+                raise FeatureExtractionError(f"Augmented Fundus cost is NaN/Inf for pair ({i}, {j})")
             C_X[a, b] = d
             C_X[b, a] = d
     return C_X
