@@ -69,7 +69,19 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
+from sklearn.neural_network import MLPClassifier
 from imblearn.over_sampling import SMOTE
+from imblearn.ensemble import BalancedRandomForestClassifier, RUSBoostClassifier, EasyEnsembleClassifier
+
+try:
+    from scripts.fundus_deep_classifiers import TorchMLPClassifier, TorchCNN1DClassifier
+    TORCH_AVAILABLE = True
+except OSError:
+    # This machine's Windows Application Control policy blocks torch's DLLs
+    # from loading (WinError 4551) -- an IT-enforced restriction, not a code
+    # bug. Genuine PyTorch deep learning is unavailable in this environment;
+    # the grid falls back to the imbalance-aware classical ensembles below.
+    TORCH_AVAILABLE = False
 
 from src.core.exceptions import FeatureExtractionError
 from src.evaluation.metrics import compute_fold_metrics
@@ -230,7 +242,44 @@ def classifier_registry(seed: int) -> Dict[str, object]:
         "gaussian_nb": GaussianNB(),
         "gradient_boosting": GradientBoostingClassifier(n_estimators=100, max_depth=3, random_state=seed),
         "adaboost": AdaBoostClassifier(n_estimators=100, random_state=seed),
+        # Deep-learning-adjacent, added per explicit user request to compare against
+        # the classical best (rgb_combined + Random Forest, 0.779 accuracy). Small,
+        # regularized architectures given the ~77-sample training folds.
+        "ann_small": MLPClassifier(
+            hidden_layer_sizes=(16, 8), activation="relu", solver="adam",
+            alpha=0.01, learning_rate_init=0.001, max_iter=2000,
+            early_stopping=True, validation_fraction=0.15, random_state=seed,
+        ),
+        "ann_medium": MLPClassifier(
+            hidden_layer_sizes=(32, 16), activation="relu", solver="adam",
+            alpha=0.01, learning_rate_init=0.001, max_iter=2000,
+            early_stopping=True, validation_fraction=0.15, random_state=seed,
+        ),
+        # Imbalance-aware classical ensembles (imblearn) -- "any other
+        # method" per the user's explicit request; these balance internally
+        # (bootstrap/boosting with built-in undersampling), so SMOTE is
+        # skipped for these in run_combo_fold (see SELF_BALANCING_CLASSIFIERS).
+        "balanced_random_forest": BalancedRandomForestClassifier(
+            n_estimators=100, max_depth=5, random_state=seed, sampling_strategy="all", replacement=True, bootstrap=False,
+        ),
+        "rusboost": RUSBoostClassifier(
+            estimator=DecisionTreeClassifier(max_depth=3, random_state=seed),
+            n_estimators=100, random_state=seed,
+        ),
+        "easy_ensemble": EasyEnsembleClassifier(n_estimators=20, random_state=seed),
+        **(
+            {
+                "torch_mlp": TorchMLPClassifier(hidden=(64, 32), dropout=0.3, seed=seed),
+                "torch_cnn1d": TorchCNN1DClassifier(channels=(16, 32), kernel_size=3, dropout=0.3, seed=seed),
+            }
+            if TORCH_AVAILABLE else {}
+        ),
     }
+
+
+SELF_BALANCING_CLASSIFIERS = {
+    "torch_mlp", "torch_cnn1d", "balanced_random_forest", "rusboost", "easy_ensemble",
+}
 
 
 def anova_k_grid(d: int) -> List[int]:
@@ -244,7 +293,7 @@ def anova_k_grid(d: int) -> List[int]:
 # Single-fold fit/eval for one (feature_set, anova_k, pca, classifier) combo
 # ---------------------------------------------------------------------------
 
-def run_combo_fold(X_train, y_train, X_val, y_val, anova_k, use_pca, clf, seed) -> Dict[str, float]:
+def run_combo_fold(X_train, y_train, X_val, y_val, anova_k, use_pca, clf, seed, clf_name=None) -> Dict[str, float]:
     scaler = StandardScaler()
     X_train_t = scaler.fit_transform(X_train)
     X_val_t = scaler.transform(X_val)
@@ -259,13 +308,16 @@ def run_combo_fold(X_train, y_train, X_val, y_val, anova_k, use_pca, clf, seed) 
         X_train_t = pca.fit_transform(X_train_t)
         X_val_t = pca.transform(X_val_t)
 
-    minority = int(min(np.bincount(y_train)))
-    k_neighbors = min(5, minority - 1)
-    if k_neighbors >= 1:
-        smote = SMOTE(k_neighbors=k_neighbors, random_state=seed)
-        X_train_t, y_train_res = smote.fit_resample(X_train_t, y_train)
-    else:
+    if clf_name in SELF_BALANCING_CLASSIFIERS:
         y_train_res = y_train
+    else:
+        minority = int(min(np.bincount(y_train)))
+        k_neighbors = min(5, minority - 1)
+        if k_neighbors >= 1:
+            smote = SMOTE(k_neighbors=k_neighbors, random_state=seed)
+            X_train_t, y_train_res = smote.fit_resample(X_train_t, y_train)
+        else:
+            y_train_res = y_train
 
     clf.fit(X_train_t, y_train_res)
     y_pred = clf.predict(X_val_t)
@@ -323,7 +375,7 @@ def main():
                             y_train, y_val = cached["y_train"], cached["y_val"]
                             clf = classifier_registry(SEED)[clf_name]
                             try:
-                                metrics = run_combo_fold(X_train, y_train, X_val, y_val, anova_k, use_pca, clf, SEED)
+                                metrics = run_combo_fold(X_train, y_train, X_val, y_val, anova_k, use_pca, clf, SEED, clf_name=clf_name)
                             except Exception as e:
                                 log(f"SKIP {combo_key} (repeat={repeat} fold={fold}): {type(e).__name__}: {e}")
                                 failed = True
