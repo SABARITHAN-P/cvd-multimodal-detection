@@ -1,0 +1,31 @@
+# "Paper-style" Fundus Feature Extraction (reproduces Muthukumar et al. 2025,
+# Scientific Reports -- "Integrating electrocardiogram and fundus images for
+# early detection of cardiovascular diseases")
+#
+# The base paper applies a single whole-image 2D FFT to the raw fundus image,
+# then computes ONE Earth Mover's Distance value per modality -- no radial
+# band-splitting (unlike this project's own frozen Baseline representation,
+# which splits into low/mid/high bands) and no preprocessing.
+#
+# This config reuses the existing, unmodified frequency-partition/EMD/
+# healthy-reference machinery (src/feature_extraction/fundus/) with a SINGLE
+# band spanning the full radial range [0, 1] -- i.e. the whole frequency
+# spectrum is treated as one distribution, exactly matching the paper's
+# "FFT then EMD, no band-splitting" approach. Views are still kept separate
+# (OD/OS/DG/SG), since the paper itself describes 4 fundus image sections
+# per patient; this yields a 4-D feature vector per patient (one EMD value
+# per view) instead of this project's own 12-D Baseline (4 views x 3 bands).
+
+frequency_bands:
+  - name: "full"
+    r_min: 0.00
+    r_max: 1.00
+    bins: 50
+
+healthy_reference:
+  aggregation: "mean"
+
+cross_validation:
+  n_splits: 5
+  n_repeats: 5
+  seed: 42
