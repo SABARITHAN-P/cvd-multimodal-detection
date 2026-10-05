@@ -1,0 +1,736 @@
+% Undergraduate Project Presentation Template
+% Compile with: pdflatex R2_UG_Project_Presentation_Template.tex
+% Recommended: Overleaf or TeX Live/MiKTeX with the packages below.
+
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ---------- Theme and colours ----------
+\usetheme{Madrid}
+\usecolortheme{default}
+\definecolor{UniversityBlue}{RGB}{16,62,110}
+\definecolor{AccentBlue}{RGB}{30,136,229}
+\definecolor{LightBlue}{RGB}{232,242,252}
+\definecolor{DarkGray}{RGB}{55,65,81}
+
+\setbeamercolor{structure}{fg=UniversityBlue}
+\setbeamercolor{palette primary}{bg=UniversityBlue,fg=white}
+\setbeamercolor{palette secondary}{bg=AccentBlue,fg=white}
+\setbeamercolor{frametitle}{bg=UniversityBlue,fg=white}
+\setbeamercolor{block title}{bg=UniversityBlue,fg=white}
+\setbeamercolor{block body}{bg=LightBlue,fg=black}
+\setbeamercolor{alerted text}{fg=AccentBlue}
+
+% ---------- Packages ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{hyperref}
+
+% ---------- General settings ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{itemize item}{\color{AccentBlue}$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{UniversityBlue}$\bullet$}
+\setbeamersize{text margin left=0.7cm,text margin right=0.7cm}
+
+% Footer: project title, institution and slide number
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.42\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=.6em]{author in head/foot}%
+      \insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.46\paperwidth,ht=2.7ex,dp=1.1ex,center]{date in head/foot}%
+      Department of Computer Science and Engineering
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.12\paperwidth,ht=2.7ex,dp=1.1ex,center]{page number in head/foot}%
+      \insertframenumber/\inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% ---------- Code style ----------
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{UniversityBlue}\bfseries,
+  commentstyle=\color{gray},
+  stringstyle=\color{AccentBlue},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  frame=single,
+  breaklines=true,
+  showstringspaces=false
+}
+
+% ---------- Editable project details ----------
+\title[Multimodal CVD Identification]{Cardiovascular Disease Identification using Multimodal
+Echocardiogram and Fundus Images}
+\subtitle{Review Report -- II}
+\author[Student Team]{%
+  Nithiskumar J (3122235001091)\\
+  Piranow C (3122235001096)\\
+  Sabarithan P (3122235001108)
+}
+\institute[SSN College of Engineering]{%
+  Dr. P. Mirunalini, Associate Professor
+\\[2mm]
+  Department of Computer Science and Engineering\\
+  SSN College of Engineering
+}
+\date{Academic Year 2026--2027}
+
+\begin{document}
+
+% 1. Title slide
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% First Review Queries - Answers
+\begin{frame}{First Review - Queries and Answers}
+  \small
+  \begin{itemize}
+    \item \textbf{Query 1 -- Change the diagram in the report.}\\
+    \textbf{Answer:} Addressed prior to Review~1 submission -- the diagram was updated and
+    the revised Review~1 report was submitted with the corrected image.
+    \vspace{0.25cm}
+    \item \textbf{Query 2 -- Add a brief description of each research paper before the
+    literature survey table.}\\
+    \textbf{Answer:} Addressed prior to Review~1 submission -- a brief description of each
+    paper was added before the literature survey table in the Review~1 report.
+    \vspace{0.25cm}
+    \item \textbf{Query 3 -- Compare different fusion techniques, justify the best one,
+    and move fusion work to Phase~1.}\\
+    \textbf{Answer:} Feature-level fusion has been advanced into Phase~1 and is currently
+    being implemented and evaluated. Data/early and decision/late fusion will be optimized
+    and evaluated in Phase~2, and the best-performing fusion technique will be justified
+    based on the evaluation results.
+  \end{itemize}
+\end{frame}
+
+% 4. Problem statement
+\begin{frame}{Problem Statement}
+
+\small
+\justifying
+
+Cardiovascular diseases (CVDs) remain one of the leading causes of mortality worldwide, making early and reliable disease identification essential for effective clinical decision-making. [1],[2],[4]
+
+\vspace{0.05cm}
+
+Existing CVD identification methods primarily rely on a single imaging modality, while recent multimodal approaches largely employ deep learning techniques that learn cross-modal relationships from paired retinal fundus images and echocardiograms acquired from the same patient. [5],[6],[7]
+
+\vspace{0.05cm}
+
+Consequently, the complementary diagnostic information available from retinal fundus images and echocardiograms is not effectively utilized. Furthermore, deep learning models require large annotated datasets, provide limited interpretability, and often exhibit reduced generalization when evaluated on unseen clinical datasets. [5],[6],[9]
+
+\vspace{0.05cm}
+
+Therefore, there is a need for a robust handcrafted multimodal framework that independently extracts modality-specific features from retinal fundus images and echocardiograms, effectively integrates their complementary information, and enables reliable CVD identification.
+
+\vfill
+
+\scriptsize
+\begin{columns}[T]
+
+\column{0.28\textwidth}
+
+\textbf{Abbreviations}
+
+CVD -- Cardiovascular Disease
+
+\column{0.72\textwidth}
+
+\raggedleft
+
+\textbf{References}
+
+{\tiny
+
+[1] World Health Organization (WHO), 2025.
+
+[2] World Heart Federation, 2023.
+
+[4] Tsao \textit{et al.}, \textit{Circulation}, 2023.
+
+[5] Poplin \textit{et al.}, \textit{Nat. Biomed. Eng.}, 2018.
+
+[6] Ghorbani \textit{et al.}, \textit{npj Digit. Med.}, 2020.
+
+[7] Ouyang \textit{et al.}, \textit{Nature}, 2020.
+
+[9] Li \textit{et al.}, \textit{Eur. Heart J. Digit. Health}, 2024.
+
+}
+\end{columns}
+\end{frame}
+
+% 5. Objectives
+\begin{frame}{Project Objectives}
+
+\begin{enumerate}
+
+\item To identify the research limitations of existing single-modality and deep learning-based approaches for cardiovascular disease identification.
+
+\vspace{0.2cm}
+
+\item To determine the effectiveness of integrating retinal fundus and echocardiogram information for cardiovascular disease identification.
+
+\vspace{0.2cm}
+
+\item Investigate whether handcrafted multimodal feature representation provides a reliable alternative to deep learning-based feature learning.
+
+\vspace{0.2cm}
+
+\item To analyze the generalization capability of handcrafted multimodal features across diverse clinical datasets.
+
+\vspace{0.2cm}
+
+\item To assess the feasibility of a flexible framework capable of supporting unimodal and multimodal cardiovascular disease identification.
+
+\vspace{0.2cm}
+
+\item To compare the proposed framework with existing deep learning-based and conventional machine learning approaches.
+
+\end{enumerate}
+
+\end{frame}
+
+%\section{System Design}
+% 10. Architecture
+\begin{frame}{Proposed System Architecture}
+\centering
+\includegraphics[
+width=\paperwidth,
+height=0.84\textheight,
+keepaspectratio,
+trim=2cm 0cm 2cm 0cm,
+clip
+]{Flowdiagram.png}
+\end{frame}
+
+% 11. Modules
+\begin{frame}{System Modules}
+
+\begin{enumerate}
+
+\item \textbf{Module 1 -- Data Collection \& Preprocessing}\\
+Collect retinal fundus images and echocardiogram frames with corresponding class labels, and perform preprocessing for both modalities.
+
+\vspace{0.3cm}
+
+\item \textbf{Module 2 -- Fundus Feature Extraction}\\
+Extract handcrafted fundus features using Fast Fourier Transform (FFT) and Earth Mover's Distance (EMD) to generate the fundus feature vector.
+
+\vspace{0.3cm}
+
+\item \textbf{Module 3 -- Echo Feature Extraction}\\
+Extract handcrafted features from each echocardiogram frame to generate frame-level feature vectors.
+
+\end{enumerate}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{System Modules}
+
+\begin{enumerate}
+\setcounter{enumi}{3}
+
+\item \textbf{Module 4 -- Temporal \& Graph-HIM Analysis}\\
+Construct feature-wise temporal sequences, generate Horizontal Visibility Graphs (HVG), compute HIM distance, and obtain the temporal echo feature vector.
+
+\vspace{0.3cm}
+
+\item \textbf{Module 5 -- Class-Conditional Multimodal Feature Fusion}\\
+Translate the Fundus features into the Echo feature space (separately for Normal and
+Abnormal cases, since patients are not paired across datasets) using optimal transport,
+then combine the Fundus vector with the translated Echo vectors to obtain a single fused
+feature representation.
+
+\end{enumerate}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{System Modules}
+
+\begin{enumerate}
+\setcounter{enumi}{5}
+
+\item \textbf{Module 6 -- Feature Optimization}\\
+Optimize the fused feature vector using StandardScaler, ANOVA, PCA, and SMOTE (fit on training data only) to obtain the most discriminative, class-balanced features.
+
+\vspace{0.3cm}
+
+\item \textbf{Module 7 -- Classifier Evaluation}\\
+Train and evaluate Decision Tree, SVM, Random Forest, and KNN using the optimized feature set.
+
+\vspace{0.3cm}
+
+\item \textbf{Module 8 -- Performance Evaluation \& Final Prediction}\\
+Compare and evaluate classifier performance using Accuracy, Precision, Recall,
+Specificity, F1-score, ROC-AUC, and Balanced Accuracy for Healthy/CVD prediction.
+
+\end{enumerate}
+\end{frame}
+
+% 12. Methodology
+\begin{frame}{Methodology / Workflow}
+
+\small
+
+\textbf{The proposed framework replaces data-driven deep feature learning with
+mathematically interpretable handcrafted feature extraction, and a classical
+class-conditional cross-modal mapping in place of patient-paired fusion.}
+
+\vspace{0.3cm}
+
+\begin{block}{}
+\begin{itemize}
+
+\item Extract handcrafted Fundus features using FFT and EMD to characterize retinal
+      vascular patterns.
+
+\vspace{0.3cm}
+
+\item Represent temporal cardiac information using handcrafted features, a Horizontal
+      Visibility Graph (HVG), and HIM-distance graph similarity.
+
+\vspace{0.3cm}
+
+\item Translate the Fundus features into the Echo feature space using optimal transport,
+      separately for the Normal and Abnormal classes, without patient-level pairing.
+
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Methodology / Workflow}
+
+\small
+\begin{block}{}
+\begin{itemize}
+
+\item Perform multimodal feature-level fusion, combining the Fundus vector with both
+      estimated Echo vectors.
+
+\vspace{0.3cm}
+
+\item Optimize the fused representation (feature selection, dimensionality reduction,
+      class balancing).
+
+\vspace{0.3cm}
+
+\item Train classical machine learning classifiers for disease prediction.
+
+\vspace{0.3cm}
+
+\item Compare and evaluate multiple classifiers under leakage-safe, patient-level
+      cross-validation.
+
+\end{itemize}
+
+\end{block}
+
+\end{frame}
+
+% 13. Algorithm
+\begin{frame}{Core Algorithm / Processing Logic}
+
+\begin{block}{Algorithm: Fast Fourier Transform (FFT)}
+
+\textbf{Input:} Preprocessed retinal fundus image $I$
+
+\textbf{Output:} Frequency-domain representation $F$
+
+\begin{enumerate}
+    \item Read the preprocessed fundus image $I$.
+    \item Apply Fast Fourier Transform:
+    \[
+    F \leftarrow FFT(I)
+    \]
+    \item Compute the frequency spectrum of $F$.
+    \item Extract frequency-domain texture and structural information.
+    \item Return the frequency representation $F$.
+\end{enumerate}
+
+\end{block}
+
+\end{frame}
+
+% Algorithm-2
+\begin{frame}{Core Algorithm / Processing Logic}
+
+\begin{block}{Algorithm: Earth Mover's Distance (EMD)}
+
+\textbf{Input:} FFT-based frequency representation $F$
+
+\textbf{Output:} Fundus feature vector $V_f$
+
+\begin{enumerate}
+    \item Read the frequency representation $F$.
+    \item Represent the frequency information as weighted distributions.
+    \item Compute the Earth Mover's Distance (EMD) between the distributions.
+    \item Generate the fundus feature vector $V_f$.
+    \item Return $V_f$.
+\end{enumerate}
+
+\end{block}
+
+\end{frame}
+
+% Algorithm-3
+\begin{frame}{Core Algorithm / Processing Logic}
+
+\begin{block}{Algorithm: Handcrafted Feature Extraction}
+
+\textbf{Input:} Preprocessed echocardiogram sequence $E$
+
+\textbf{Output:} Frame-level feature vectors $V_e$
+
+\begin{enumerate}
+    \item Read the preprocessed echocardiogram sequence $E$.
+    \item For each frame $f_i \in E$, extract handcrafted features (e.g., First-order Statistics, GLCM).
+    \item Generate the corresponding frame-level feature vector $v_i$.
+    \item Repeat Steps 2--3 for all frames.
+    \item Return the frame-level feature vectors $V_e$.
+\end{enumerate}
+
+\end{block}
+
+\end{frame}
+
+% Algorithm-4
+\begin{frame}{Core Algorithm / Processing Logic}
+
+\begin{block}{Algorithm: Horizontal Visibility Graph (HVG) Construction}
+
+\textbf{Input:} Frame-level feature vectors $V_e$
+
+\textbf{Output:} Horizontal Visibility Graphs $G$
+
+\begin{enumerate}
+
+\item Read the frame-level feature vectors $V_e$.
+
+\item Arrange each feature across all frames as a temporal sequence.
+
+\item Represent each temporal sample as a graph node.
+
+\item Connect two nodes if all intermediate samples satisfy the horizontal visibility criterion.
+
+\item Construct and return the Horizontal Visibility Graphs $G$.
+
+\end{enumerate}
+
+\end{block}
+
+\vspace{0.25cm}
+
+\[
+y_k < \min(y_i,y_j),
+\qquad
+x_i < x_k < x_j
+\]
+
+\vfill
+\scriptsize\raggedleft \textbf{Reference} \quad {\tiny [20] Chavan \textit{et al.}}
+\end{frame}
+
+% Algorithm-5
+\begin{frame}{Core Algorithm / Processing Logic}
+
+\begin{block}{Algorithm: Hamming--Ipsen--Mikhailov (HIM) Distance}
+
+\textbf{Input:} Horizontal Visibility Graphs $G$
+
+\textbf{Output:} Temporal echo feature vector $V_t$
+
+\begin{enumerate}
+
+\item Read the Horizontal Visibility Graphs $G$.
+
+\item Compare each graph with the corresponding healthy reference graph.
+
+\item Compute the Hamming distance $H$.
+
+\item Compute the Ipsen--Mikhailov (IM) distance.
+
+\item Compute the HIM distance and generate the temporal echo feature vector $V_t$.
+
+\end{enumerate}
+
+\end{block}
+
+\vspace{0.25cm}
+
+\[
+HIM(G_1,G_2)=
+\frac{\sqrt{H^2+\xi IM^2}}
+{\sqrt{1+\xi}}
+\]
+
+\vfill
+\scriptsize\raggedleft \textbf{References} \quad {\tiny [18] Jurman \textit{et al.} \quad [19] Ipsen \& Mikhailov}
+\end{frame}
+
+%\section{Implementation and Results}
+
+% 15. Implementation status
+\begin{frame}{Implementation Status}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{X>{\centering\arraybackslash}p{2.0cm}X}
+    \toprule
+    \textbf{Module} & \textbf{Status} & \textbf{Evidence / Remarks} \\
+    \midrule
+    1. Data Collection \& Preprocessing & Completed & 97-patient Fundus (78N/19A); 130-patient Echo; fixed OT roster \\
+    2. Fundus Feature Extraction & Completed & \texttt{src/feature\_extraction/fundus/} -- 12-D Baseline \\
+    3. Echo Feature Extraction & Completed & \texttt{src/feature\_extraction/echo/} -- 31+31 channels \\
+    4. Temporal \& Graph-HIM Analysis & Completed & HVG/HIM $\to$ 62-D representation \\
+    5. Multimodal Feature Fusion & In Progress & Optimal transport-based feature translation implemented \& evaluated; further optimization ongoing \\
+    6. Feature Optimization & In Progress & ANOVA $k{=}68$, PCA 95\% implemented \& evaluated; further tuning ongoing \\
+    7. Classifier Evaluation & In Progress & DT/RF/SVM/KNN evaluated on current fusion (25 outer folds); further evaluation ongoing \\
+    8. Performance Evaluation & In Progress & Leakage audit \& reproducibility checks passed for current pipeline; final evaluation ongoing \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+% 17. Results
+\begin{frame}{Results -- Fundus Alone}
+  \scriptsize
+  \textbf{RGB: ORS-EMD nearest-representative classification} (25-fold, 36-D RGB representation --
+  highest observed ROC-AUC among the three Fundus representations)
+  \begin{tabularx}{\textwidth}{X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+    \toprule
+    Metric & Decision Tree & Random Forest & SVM & KNN \\
+    \midrule
+    Accuracy & $0.790\pm0.100$ & $0.790\pm0.100$ & $0.790\pm0.100$ & $0.790\pm0.100$ \\
+    ROC-AUC & $0.728\pm0.138$ & $0.728\pm0.138$ & $0.728\pm0.138$ & $0.728\pm0.138$ \\
+    Precision & $0.540\pm0.274$ & $0.540\pm0.274$ & $0.540\pm0.274$ & $0.540\pm0.274$ \\
+    Specificity & $0.861\pm0.108$ & $0.861\pm0.108$ & $0.861\pm0.108$ & $0.861\pm0.108$ \\
+    F1 & $0.479\pm0.200$ & $0.479\pm0.200$ & $0.479\pm0.200$ & $0.479\pm0.200$ \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Results -- Echo Alone}
+  \scriptsize
+  \textbf{Classical classifier pipeline} (5-fold, single repeat, 62-D representation -- different protocol from Fundus/multimodal)
+  \begin{tabularx}{\textwidth}{X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+    \toprule
+    Metric & Decision Tree & Random Forest & SVM & KNN \\
+    \midrule
+    Accuracy & $0.531\pm0.092$ & $0.538\pm0.112$ & $0.492\pm0.088$ & $0.508\pm0.088$ \\
+    ROC-AUC & $0.514\pm0.090$ & $0.526\pm0.120$ & $0.490\pm0.115$ & $0.511\pm0.080$ \\
+    Balanced Acc. & $0.525\pm0.061$ & $0.520\pm0.111$ & $0.468\pm0.078$ & $0.484\pm0.082$ \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Results -- Multimodal Fusion (Final, 25 Outer Folds)}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+    \toprule
+    Metric & Decision Tree & Random Forest & SVM & KNN \\
+    \midrule
+    Accuracy & $0.631\pm0.112$ & $0.656\pm0.112$ & $0.693\pm0.118$ & $0.627\pm0.088$ \\
+    Recall & $0.547\pm0.315$ & $0.587\pm0.299$ & $0.263\pm0.265$ & $0.503\pm0.264$ \\
+    Specificity & $0.653\pm0.175$ & $0.673\pm0.157$ & $0.798\pm0.172$ & $0.657\pm0.126$ \\
+    ROC-AUC & $0.602\pm0.138$ & $0.601\pm0.148$ & $0.516\pm0.195$ & $0.569\pm0.152$ \\
+    Balanced Acc. & $0.600\pm0.127$ & $0.630\pm0.134$ & $0.531\pm0.109$ & $0.580\pm0.116$ \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+%\section{Project Management}
+% 20. Responsibilities
+\begin{frame}{Team Responsibilities}
+  \small
+  \begin{tabularx}{\textwidth}{>{\bfseries}p{3.3cm}X p{2.6cm}}
+    \toprule
+    Team Member & Responsibilities & Status \\
+    \midrule
+    Nithiskumar J & Echo module -- feature extraction, temporal \& Graph-HIM analysis; architecture design & Phase 1 complete \\
+    Sabarithan P & Fundus module -- feature extraction (FFT, EMD); documentation & Phase 1 complete \\
+    Piranow C & Multimodal fusion, classifier evaluation; report, presentation & Phase 1 complete \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+%\section{Conclusion}
+% 23. References
+\begin{frame}[allowframebreaks]{References}
+\footnotesize
+\begin{thebibliography}{20}
+
+\bibitem{ref1}
+World Health Organization (WHO),
+``Cardiovascular Diseases (CVDs),''
+2025.
+Available: \url{https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)}
+
+\bibitem{ref2}
+G.~A. Roth et al.,
+``Global Burden of Cardiovascular Diseases and Risk Factors, 1990--2023,''
+\emph{Journal of the American College of Cardiology},
+2025.
+DOI: \url{https://doi.org/10.1016/j.jacc.2025.05.009}
+
+\bibitem{ref3}
+Global Burden of Disease (GBD) Study,
+``Global Burden of Cardiovascular Diseases,''
+Institute for Health Metrics and Evaluation (IHME),
+2023.
+Available: \url{https://www.healthdata.org/research-analysis/gbd}
+
+\bibitem{ref4}
+World Heart Federation,
+\emph{World Heart Report},
+2023.
+Available: \url{https://world-heart-federation.org/resources/world-heart-report-2023/}
+
+\bibitem{ref5}
+R.~Poplin, P.~V. Varadarajan, K.~Blumer, et al.,
+``Prediction of cardiovascular risk factors from retinal fundus photographs via deep learning,''
+\emph{Nature Biomedical Engineering},
+vol.~2, no.~3, pp.~158--164, 2018.
+DOI: \url{https://doi.org/10.1038/s41551-018-0195-0}
+
+\framebreak
+
+\bibitem{ref6}
+A.~Ghorbani, D.~Ouyang, A.~Abid, et al.,
+``Deep learning interpretation of echocardiograms,''
+\emph{npj Digital Medicine},
+vol.~3, no.~1, p.~10, 2020.
+DOI: \url{https://doi.org/10.1038/s41746-019-0216-8}
+
+\bibitem{ref7}
+D.~Ouyang, H.~He, A.~Ghorbani, et al.,
+``Video-based AI for beat-to-beat assessment of cardiac function,''
+\emph{Nature},
+vol.~580, pp.~252--256, 2020.
+DOI: \url{https://doi.org/10.1038/s41586-020-2145-8}
+
+\bibitem{ref8}
+M.~Christensen, M.~Vukadinovic, N.~Yuan, D.~Ouyang, et al.,
+``Vision--language foundation model for echocardiogram interpretation,''
+\emph{Nature Medicine},
+vol.~30, pp.~1481--1488, 2024.
+DOI: \url{https://doi.org/10.1038/s41591-024-02959-y}
+
+\bibitem{ref9}
+L.~Y. Li, A.~A. Isaksen, B.~Lebiecka-Johansen, K.~Funck,
+V.~Thambawita, S.~Byberg, T.~H. Andersen,
+O.~Norgaard, and A.~Hulman,
+``Prediction of Cardiovascular Markers and Diseases Using Retinal Fundus Images and Deep Learning: A Systematic Scoping Review,''
+\emph{European Heart Journal -- Digital Health},
+vol.~5, no.~6, pp.~660--669, 2024.
+DOI: \url{https://doi.org/10.1093/ehjdh/ztae068}
+
+\framebreak
+
+\bibitem{ref10}
+A.~Esteva et al.,
+``A guide to deep learning in healthcare,''
+\emph{Nature Medicine},
+vol.~25, pp.~24--29, 2019.
+DOI: \url{https://doi.org/10.1038/s41591-018-0316-z}
+
+\bibitem{ref11}
+E.~J. Topol,
+``High-performance medicine: the convergence of human and artificial intelligence,''
+\emph{Nature Medicine},
+vol.~25, pp.~44--56, 2019.
+DOI: \url{https://doi.org/10.1038/s41591-018-0300-7}
+
+\bibitem{ref12}
+M.~Raghu and E.~Schmidt,
+``A Survey of Deep Learning for Scientific Discovery,''
+\emph{arXiv preprint arXiv:2003.11755},
+2020.
+Available: \url{https://arxiv.org/abs/2003.11755}
+
+\bibitem{ref13}
+Y.~C. Lee, J.~Cha, et al.,
+``Multimodal deep learning of fundus abnormalities and traditional risk factors for cardiovascular risk prediction,''
+\emph{npj Digital Medicine},
+vol.~6, no.~1, p.~14, 2023.
+DOI: \url{https://doi.org/10.1038/s41746-023-00748-4}
+
+\bibitem{ref14}
+K.~A. Muthukumar, D.~Nandi, P.~Ranjan, \textit{et al.},
+``Integrating electrocardiogram and fundus images for early detection of cardiovascular diseases,''
+\emph{Scientific Reports},
+vol.~15, Art.~no.~4390, 2025.
+DOI: \url{https://doi.org/10.1038/s41598-025-87634-z}
+
+\framebreak
+
+\bibitem{ref15}
+D.~Klein, T.~Uscidda, F.~Theis, M.~Cuturi,
+``GENOT: Entropic (Gromov) Wasserstein Flow Matching with Applications to Single-Cell
+Genomics,'' \emph{Advances in Neural Information Processing Systems 37 (NeurIPS)}, 2024.
+Available: \url{https://proceedings.neurips.cc/paper_files/paper/2024/hash/bc46e29f91e676747c584ca181cb0ea1-Abstract-Conference.html}
+(arXiv: \url{https://arxiv.org/abs/2310.09254})
+
+\bibitem{ref16}
+O.~Sebbouh, M.~Cuturi, G.~Peyr\'e,
+``Structured Transforms Across Spaces with Cost-Regularized Optimal Transport,''
+\emph{AISTATS}, 2024.
+Available: \url{https://arxiv.org/abs/2311.05788}
+
+\bibitem{ref17}
+M.~Perrot, N.~Courty, R.~Flamary, A.~Habrard,
+``Mapping Estimation for Discrete Optimal Transport,'' \emph{Advances in Neural
+Information Processing Systems 29 (NIPS)}, pp.~4197--4205, 2016.
+Available: \url{https://papers.nips.cc/paper/6312-mapping-estimation-for-discrete-optimal-transport}
+
+\bibitem{ref18}
+G.~Jurman, R.~Visintainer, M.~Filosi, S.~Riccadonna, C.~Furlanello,
+``The HIM Glocal Metric and Kernel for Network Comparison and Classification,''
+\emph{Proc. IEEE International Conference on Data Science and Advanced Analytics
+(DSAA)}, 2015.
+Available: \url{https://ieeexplore.ieee.org/abstract/document/7344816}
+(arXiv: \url{https://arxiv.org/abs/1201.2931})
+
+\bibitem{ref19}
+M.~Ipsen, A.~S.~Mikhailov,
+``Evolutionary Reconstruction of Networks,'' \emph{Physical Review E}, vol.~66, no.~4,
+046109, 2002. DOI: \url{https://doi.org/10.1103/PhysRevE.66.046109}
+(erratum: \emph{Phys. Rev. E} 67, 039901, 2003).
+Available: \url{https://arxiv.org/abs/nlin/0111023}
+
+\bibitem{ref20}
+N.~Chavan, P.~Ranjan, K.~D.~Shrivastav, R.~Janardhanan,
+``EMD and Horizontal Visibility Graph Based Disease Tagging for Covid-Positive Chest
+Radiographs,'' in S.~Adibi et al. (eds.), \emph{The Science behind the COVID Pandemic
+and Healthcare Technology Solutions}, Springer Series on Bio- and Neurosystems, vol.~15,
+pp.~273--303, Springer, Cham, 2022.
+DOI: \url{https://doi.org/10.1007/978-3-031-10031-4_14}
+
+\end{thebibliography}
+\end{frame}
+
+% 24. Thank you
+\begin{frame}[plain]
+  \centering
+  \vfill
+  {\usebeamerfont{title}\color{UniversityBlue}\Huge Thank You}\par
+  \vspace{0.5cm}
+  {\Large Questions and Discussion}\par
+  \vspace{0.8cm}
+  \vfill
+\end{frame}
+
+\end{document}

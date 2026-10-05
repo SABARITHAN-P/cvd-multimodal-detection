@@ -1,0 +1,1252 @@
+% Undergraduate Project Presentation Template
+% Compile with: pdflatex UG_Project_Presentation_Template.tex
+% Recommended: Overleaf or TeX Live/MiKTeX with the packages below.
+
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ---------- Theme and colours ----------
+\usetheme{Madrid}
+\usecolortheme{default}
+\definecolor{UniversityBlue}{RGB}{16,62,110}
+\definecolor{AccentBlue}{RGB}{30,136,229}
+\definecolor{LightBlue}{RGB}{232,242,252}
+\definecolor{DarkGray}{RGB}{55,65,81}
+
+\setbeamercolor{structure}{fg=UniversityBlue}
+\setbeamercolor{palette primary}{bg=UniversityBlue,fg=white}
+\setbeamercolor{palette secondary}{bg=AccentBlue,fg=white}
+\setbeamercolor{frametitle}{bg=UniversityBlue,fg=white}
+\setbeamercolor{block title}{bg=UniversityBlue,fg=white}
+\setbeamercolor{block body}{bg=LightBlue,fg=black}
+\setbeamercolor{alerted text}{fg=AccentBlue}
+
+% ---------- Packages ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{hyperref}
+
+% ---------- General settings ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{itemize item}{\color{AccentBlue}$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{UniversityBlue}$\bullet$}
+\setbeamersize{text margin left=0.7cm,text margin right=0.7cm}
+
+% Footer: project title, institution and slide number
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.42\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=.6em]{author in head/foot}%
+      Multimodal CVD Identification 
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.46\paperwidth,ht=2.7ex,dp=1.1ex,center]{date in head/foot}%
+      Department of Computer Science and Engineering
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.12\paperwidth,ht=2.7ex,dp=1.1ex,center]{page number in head/foot}%
+      \insertframenumber/\inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% ---------- Code style ----------
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{UniversityBlue}\bfseries,
+  commentstyle=\color{gray},
+  stringstyle=\color{AccentBlue},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  frame=single,
+  breaklines=true,
+  showstringspaces=false
+}
+
+% ---------- Editable project details ----------
+\title[Short Project Title]{Cardiovascular Disease Identification using Multimodal
+Echocardiogram and Fundus Images}
+\subtitle{First Review}
+\author[Student Team]{%
+  Nithiskumar J  (3122235001091)\\
+  Piranow C  (3122235001096)\\
+  Sabarithan P  (3122235001108)
+}
+\institute[University Name]{%
+  Dr. P. Mirunalini, Associate Professor
+\\[2mm]
+  Department of Computer Science and Engineering\\
+  SSN College of Engineering
+}
+\date{Academic Year 2026--2027}
+
+\begin{document}
+
+
+%------------------------------------------------
+% 1. Title slide
+%------------------------------------------------\
+
+\begin{frame}[plain]
+  \titlepage
+  % Optional logo:
+  % \begin{tikzpicture}[remember picture,overlay]
+  %   \node[anchor=north east,xshift=-0.4cm,yshift=-0.3cm]
+  %   at (current page.north east){\includegraphics[width=1.5cm]{college-logo.png}};
+  % \end{tikzpicture}
+\end{frame}
+
+% 2. Outline
+\begin{frame}{Presentation Outline}
+  \tableofcontents
+\end{frame}
+
+\section{Introduction}
+
+%------------------------------------------------
+% 2. Background
+%------------------------------------------------
+
+\begin{frame}{Background}
+
+\small
+
+\begin{itemize}
+
+\item Cardiovascular diseases (CVDs) are the leading cause of death worldwide, causing approximately 19.8 million deaths. [1],[2]
+
+\vspace{0.35cm}
+
+\item The number of people affected by cardiovascular diseases continues to increase worldwide. [2],[3]
+
+\vspace{0.35cm}
+
+\item Early identification helps doctors start treatment at the right time and improves patient outcomes. [4]
+
+\vspace{0.35cm}
+
+\item Therefore, there is a growing need for accurate, reliable, and non-invasive methods for cardiovascular disease identification.
+
+\end{itemize}
+
+\vfill
+
+\scriptsize
+
+\begin{columns}[T]
+
+\column{0.32\textwidth}
+
+\textbf{Abbreviations}
+
+CVD -- Cardiovascular Disease
+
+\column{0.68\textwidth}
+
+\raggedleft
+
+\textbf{References}
+
+{\tiny
+
+[1] World Health Organization (WHO), *Cardiovascular Diseases (CVDs)*, 2025.
+
+[2] Roth G.A. \textit{et al.}, "Global Burden of Cardiovascular Diseases and Risk Factors," \textit{Journal of the American College of Cardiology}, 2025.
+
+[3] Global Burden of Disease (GBD) Study, 2023.
+
+[4] World Heart Federation, *World Heart Report*, 2023.
+
+}
+
+\end{columns}
+
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Background}
+
+\small
+
+\renewcommand{\arraystretch}{1.5}
+
+\begin{center}
+\begin{tabular}{|p{3.2cm}|p{5.0cm}|p{5.0cm}|}
+\hline
+\rowcolor{blue!10}
+\textbf{Aspect} &
+\centering\textbf{Retinal Fundus Imaging} &
+\centering\arraybackslash\textbf{Echocardiography} \\
+\hline
+
+\textbf{Clinical Role} &
+Provides vascular biomarkers through retinal blood vessels. [5] &
+Provides structural and functional cardiac biomarkers. [6] \\
+\hline
+
+\textbf{Normal Findings} &
+Normal vessel calibre, regular branching pattern. &
+Normal chamber size, normal wall motion, normal LVEF. \\
+\hline
+
+\textbf{CVD Findings} &
+Arteriolar narrowing, vessel tortuosity, AV nicking, retinal hemorrhages. &
+Chamber enlargement, ventricular hypertrophy, reduced LVEF, abnormal wall motion. \\
+\hline
+
+\end{tabular}
+\end{center}
+
+\vfill
+
+\scriptsize
+
+\begin{columns}[T]
+
+\column{0.35\textwidth}
+
+\textbf{Abbreviations}
+
+CVD -- Cardiovascular Disease
+
+LVEF -- Left Ventricular Ejection Fraction
+
+AV -- Arteriovenous
+
+\column{0.65\textwidth}
+
+\raggedleft
+
+\textbf{References}
+
+{\tiny
+
+
+[5] Poplin \textit{et al.}, \textit{Nat. Biomed. Eng.}, 2018.
+
+[6] Ghorbani \textit{et al.}, \textit{npj Digit. Med.}, 2020.
+
+}
+
+\end{columns}
+
+\end{frame}
+
+
+%------------------------------------------------
+% 3. Motivation
+%------------------------------------------------
+\begin{frame}{Motivation}
+
+\small
+
+\begin{itemize}
+
+\item Most existing studies perform cardiovascular disease (CVD) identification using a single imaging modality, such as retinal fundus imaging or echocardiography. [5],[6]
+
+\vspace{0.35cm}
+
+\item Deep learning has become the dominant approach for automatic feature extraction, with CNN-based models being the most widely adopted. [7]
+
+\vspace{0.35cm}
+
+\item Recent studies have further explored transformer-based and multimodal architectures to improve prediction performance. [8]
+
+\vspace{0.35cm}
+
+\item Although these approaches achieve promising performance, existing studies still report limitations in external validation, generalization, and clinical applicability. [9]
+
+\end{itemize}
+
+\vfill
+
+\scriptsize
+
+\begin{columns}[T]
+
+%---------------- Left ----------------%
+\column{0.30\textwidth}
+
+\textbf{Abbreviations}
+
+CVD -- Cardiovascular Disease
+
+CNN -- Convolutional Neural Network
+
+%---------------- Right ----------------%
+\column{0.70\textwidth}
+
+\raggedleft
+
+\textbf{References}
+
+{\tiny
+
+[7] Ouyang \textit{et al.}, \textit{Nature}, 2020.
+
+[8] Christensen \textit{et al.}, \textit{Nature Medicine}, 2024.
+
+[9] Li \textit{et al.}, \textit{Eur. Heart J. Digital Health}, 2024.
+
+}
+
+\end{columns}
+
+\end{frame}
+%------------------------------------------------
+\begin{frame}{Motivation}
+
+\small
+
+\begin{itemize}
+
+\item Deep learning models require large, well-annotated datasets to achieve reliable performance, which are often difficult to obtain in medical imaging. [10]
+
+\vspace{0.4cm}
+
+\item Automatically learned features are difficult to interpret, and their performance often degrades on unseen clinical datasets, limiting clinical trust and model generalization. [9],[11]
+
+\vspace{0.4cm}
+
+\item High computational complexity increases training, limiting adoption in resource-constrained clinical environments. [12]
+
+\vspace{0.4cm}
+
+\item These limitations motivate the development of an interpretable handcrafted feature extraction framework that is less dependent on large datasets and aims to provide robust cardiovascular disease identification.
+
+\end{itemize}
+
+\vfill
+
+\scriptsize
+
+\begin{columns}[T]
+
+%---------------- Left ----------------%
+\column{0.30\textwidth}
+
+
+%---------------- Right ----------------%
+\column{0.70\textwidth}
+
+\raggedleft
+
+\textbf{References}
+
+{\tiny
+
+[9] Li \textit{et al.}, \textit{Eur. Heart J. Digital Health}, 2024.
+
+[10] Esteva \textit{et al.}, \textit{Nature Medicine}, 2019.
+
+[11] Topol, \textit{Nature Medicine}, 2019.
+
+[12] Raghu and Schmidt, \textit{Communications of the ACM}, 2020.
+
+}
+
+\end{columns}
+
+\end{frame}
+%------------------------------------------------
+
+\section{Literature Review}
+
+%------------------------------------------------
+% 4. Literature Review - Part I
+%------------------------------------------------
+\begin{frame}{Literature Survey (Part I)}
+
+\scriptsize
+
+\begin{tabularx}{\textwidth}{
+>{\centering\arraybackslash}p{0.6cm}
+>{\raggedright\arraybackslash}p{2.1cm}
+>{\raggedright\arraybackslash}p{4.2cm}
+>{\raggedright\arraybackslash}X}
+
+\toprule
+
+\textbf{Ref.} &
+\textbf{Author} &
+\textbf{Approach \& Key Finding} &
+\textbf{Identified Limitation}
+
+\\
+
+\midrule
+
+[5] &
+Poplin et al. (2018) &
+CNN predicted cardiovascular risk factors from retinal fundus images. &
+Single-modality retinal analysis with automatically learned features that offer limited clinical interpretability.
+
+\\
+
+[6] &
+Ghorbani et al. (2020) &
+CNN automatically estimated multiple cardiac measurements from echocardiograms with expert-level accuracy. &
+Requires large annotated datasets, while learned features remain black-box in nature.
+
+\\
+
+[7] &
+Ouyang et al. (2020) &
+Video-based CNN estimated cardiac function from echocardiogram sequences using temporal information. &
+High computational complexity limits efficient deployment in routine clinical practice.
+
+\\
+
+[8] &
+Christensen et al. (2024) &
+Vision--language foundation model improved echocardiogram interpretation across multiple clinical tasks. &
+Depends on large-scale pretraining and substantial computational resources.
+
+\\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{frame}
+
+%------------------------------------------------
+
+
+%------------------------------------------------
+\begin{frame}{Literature Survey (Part II)}
+
+\scriptsize
+
+\begin{tabularx}{\textwidth}{
+>{\centering\arraybackslash}p{0.6cm}
+>{\raggedright\arraybackslash}p{2.0cm}
+>{\raggedright\arraybackslash}p{4.0cm}
+>{\raggedright\arraybackslash}X}
+
+\toprule
+
+\textbf{Ref.} &
+\textbf{Author} &
+\textbf{Approach \& Key Finding} &
+\textbf{Identified Limitation}
+
+\\
+
+\midrule
+
+[9] &
+Li et al. (2024) &
+Systematic review summarized recent deep learning approaches for cardiovascular disease prediction using medical imaging. &
+Reported limited external validation, limited interpretability, and insufficient real-world clinical deployment.
+
+\\
+
+[11] &
+Goto et al. (2021) &
+Combined ECG and echocardiography for automated cardiac diagnosis. &
+Feature extraction remains entirely data-driven, reducing model interpretability and clinical transparency.
+
+\\
+
+[13] &
+Lee et al. (2023) &
+Deep learning integrated retinal images with clinical risk factors for cardiovascular risk prediction. &
+Performance remains dataset-dependent, limiting generalization across diverse clinical populations.
+
+\\
+
+[14] &
+K. A. Muthukumar et al. (2025) &
+Proposed a handcrafted multimodal framework by integrating ECG and retinal fundus images for cardiovascular disease detection. &
+Identified echocardiography as a promising future extension, which remains to be explored for handcrafted multimodal cardiovascular disease identification.
+
+\\
+
+\bottomrule
+
+\end{tabularx}
+
+
+\end{frame}
+%------------------------------------------------
+% 5. Gap and novelty
+%------------------------------------------------
+\begin{frame}{Research Gap}
+
+\small
+
+\begin{itemize}
+
+\item Most existing CVD identification methods rely on a single imaging modality, resulting in underutilization of the complementary diagnostic information available from retinal fundus images and echocardiograms. [5],[6]
+
+\vspace{0.12cm}
+
+\item Most existing CVD identification approaches employ deep learning models that require large volumes of annotated data and substantial computational resources for effective training. [6],[7]
+
+\vspace{0.12cm}
+
+\item Deep learning-based feature representations are often difficult to interpret clinically, and their performance frequently degrades when evaluated on unseen or independent clinical datasets. [8],[9]
+
+\vspace{0.12cm}
+
+\item Limited research has explored handcrafted feature-based multimodal frameworks for cardiovascular disease identification. [14]
+
+\end{itemize}
+
+\vfill
+
+\scriptsize
+\raggedleft
+
+\textbf{References}
+
+{\tiny
+
+[5] Poplin \textit{et al.}, \textit{Nature Biomedical Engineering}, 2018.
+
+[6] Ghorbani \textit{et al.}, \textit{npj Digital Medicine}, 2020.
+
+[7] Ouyang \textit{et al.}, \textit{Nature}, 2020.
+
+[8] Christensen \textit{et al.}, \textit{Nature Medicine}, 2024.
+
+[9] Li \textit{et al.}, \textit{European Heart Journal Digital Health}, 2024.
+
+[14] K. A. Muthukumar \textit{et al.}, CVD Multimodal Study, 2025.
+
+}
+
+\end{frame}
+%------------------------------------------------
+% 7. Problem statement
+%------------------------------------------------
+\begin{frame}{Problem Statement}
+
+\small
+\justifying
+
+Cardiovascular diseases (CVDs) remain one of the leading causes of mortality worldwide, making early and reliable disease identification essential for effective clinical decision-making. [1],[2],[4]
+
+\vspace{0.05cm}
+
+Existing CVD identification methods primarily rely on a single imaging modality, while recent multimodal approaches largely employ deep learning techniques that learn cross-modal relationships from paired retinal fundus images and echocardiograms acquired from the same patient. [5],[6],[7]
+
+\vspace{0.05cm}
+
+Consequently, the complementary diagnostic information available from retinal fundus images and echocardiograms is not effectively utilized. Furthermore, deep learning models require large annotated datasets, provide limited interpretability, and often exhibit reduced generalization when evaluated on unseen clinical datasets. [5],[6],[9]
+
+\vspace{0.05cm}
+
+Therefore, there is a need for a robust handcrafted multimodal framework that independently extracts modality-specific features from retinal fundus images and echocardiograms, effectively integrates their complementary information, and enables reliable CVD identification.
+
+\vfill
+
+\scriptsize
+\begin{columns}[T]
+
+\column{0.28\textwidth}
+
+\textbf{Abbreviations}
+
+CVD -- Cardiovascular Disease
+
+\column{0.72\textwidth}
+
+\raggedleft
+
+\textbf{References}
+
+{\tiny
+
+[1] World Health Organization (WHO), 2025.
+
+[2] World Heart Federation, 2023.
+
+[4] Tsao \textit{et al.}, \textit{Circulation}, 2023.
+
+[5] Poplin \textit{et al.}, \textit{Nat. Biomed. Eng.}, 2018.
+
+[6] Ghorbani \textit{et al.}, \textit{npj Digit. Med.}, 2020.
+
+[7] Ouyang \textit{et al.}, \textit{Nature}, 2020.
+
+[9] Li \textit{et al.}, \textit{Eur. Heart J. Digit. Health}, 2024.
+
+}
+\end{columns}
+\end{frame}
+
+%------------------------------------------------
+% 8. Objectives
+%------------------------------------------------
+\begin{frame}{Project Objectives}
+
+\begin{enumerate}
+
+\item To identify the research limitations of existing single-modality and deep learning-based approaches for cardiovascular disease identification.
+
+\vspace{0.2cm}
+
+\item To determine the effectiveness of integrating retinal fundus and echocardiogram information for cardiovascular disease identification.
+
+\vspace{0.2cm}
+
+\item Investigate whether handcrafted multimodal feature representation provides a reliable alternative to deep learning-based feature learning.
+
+\vspace{0.2cm}
+
+\item To analyze the generalization capability of handcrafted multimodal features across diverse clinical datasets.
+
+\vspace{0.2cm}
+
+\item To assess the feasibility of a flexible framework capable of supporting unimodal and multimodal cardiovascular disease identification.
+
+\vspace{0.2cm}
+
+\item To compare the proposed framework with existing deep learning-based and conventional machine learning approaches.
+
+\end{enumerate}
+
+\end{frame}
+%------------------------------------------------
+% 9.Proposed Solution
+%------------------------------------------------
+\begin{frame}{Proposed Solution}
+
+\small
+
+\textbf{The proposed framework replaces data-driven deep feature learning with mathematically interpretable handcrafted feature extraction.}
+
+\vspace{0.1cm}
+
+\begin{block}{}
+
+\begin{itemize}
+
+\item Propose a handcrafted multimodal framework by integrating retinal fundus images and echocardiograms.
+
+\vspace{0.2cm}
+
+\item Extract handcrafted fundus features using Fast Fourier Transform (FFT) and Earth Mover's Distance (EMD) to characterize retinal vascular patterns.
+
+\vspace{0.2cm}
+
+\item Represent temporal cardiac information using handcrafted features, Horizontal Visibility Graph (HVG), and measure graph similarity using HIM distance.
+
+\vspace{0.2cm}
+
+\item Perform multimodal feature fusion and feature optimization, followed by disease prediction using conventional machine learning classifiers.
+
+\vspace{0.2cm}
+
+\item Evaluate multiple conventional machine learning classifiers and identify the best-performing model for cardiovascular disease identification.
+
+\end{itemize}
+
+\end{block}
+
+\end{frame}
+
+%------------------------------------------------
+% 10.Expected Output
+%------------------------------------------------
+
+\begin{frame}{Expected Output}
+\vspace{0.3cm}
+\begin{block}
+
+\begin{itemize}
+
+\item Reliable cardiovascular disease identification using complementary retinal and cardiac information.
+
+\item Effective integration of complementary retinal fundus and echocardiogram information.
+
+\item Reduced dependence on large annotated datasets compared with deep learning-based approaches.
+
+\item Improved generalization across diverse clinical datasets.
+
+\item Flexible framework capable of supporting fundus-only, echocardiogram-only, and multimodal analysis based on data availability.
+
+\item Improved cardiovascular disease identification performance compared with existing single-modality and deep learning-based approaches.
+
+\end{itemize}
+
+\end{block}
+
+\vspace{0.4cm}
+
+\centering
+\Large
+\[
+\boxed{
+\textbf{Robust Multimodal Framework}
+\rightarrow
+\textbf{Reliable CVD Identification}
+}
+\]
+
+\end{frame}
+%------------------------------------------------
+% Input Data
+%------------------------------------------------
+\begin{frame}{Input Data}
+
+\centering
+
+\begin{columns}[c]
+
+\column{0.48\textwidth}
+\centering
+\includegraphics[width=0.9\linewidth]{fundus.jpg}
+
+\textbf{Fundus Image}
+
+\column{0.48\textwidth}
+\centering
+\includegraphics[width=0.9\linewidth]{echo.png}
+
+\textbf{Echocardiogram (Echo)}
+
+\end{columns}
+
+\end{frame}
+
+
+\section{System Design}
+
+%------------------------------------------------
+% 12. Architecture
+%------------------------------------------------
+\begin{frame}{Proposed System Architecture}
+\centering
+\includegraphics[
+width=\paperwidth,
+height=0.84\textheight,
+keepaspectratio,
+trim=2cm 0cm 2cm 0cm,
+clip
+]{Flowdiagram.png}
+\end{frame}
+
+% Phase 1
+\begin{frame}{Proposed System Modules -- Phase 1}
+    \centering
+    \includegraphics[
+        width=\textwidth,
+        height=0.88\textheight,
+        keepaspectratio
+    ]{Phase1.png}
+\end{frame}
+
+% Phase 2
+\begin{frame}{Proposed System Modules -- Phase 2}
+    \centering
+    \includegraphics[
+        width=\textwidth,
+        height=0.88\textheight,
+        keepaspectratio
+    ]{Phase2.png}
+    
+\end{frame}
+
+%------------------------------------------------
+% 13. Modules
+%------------------------------------------------
+\begin{frame}{System Modules (Phase I)}
+
+\begin{enumerate}
+
+\item \textbf{Module 1 -- Data Collection \& Preprocessing}\\
+Collect retinal fundus images and echocardiogram frames with corresponding class labels, and perform preprocessing for both modalities.
+
+\vspace{0.25cm}
+
+\item \textbf{Module 2 -- Fundus Feature Extraction}\\
+Extract handcrafted fundus features using Fast Fourier Transform (FFT) and Earth Mover's Distance (EMD) to generate the fundus feature vector.
+
+\vspace{0.25cm}
+
+\item \textbf{Module 3 -- Echo Feature Extraction}\\
+Extract handcrafted features from each echocardiogram frame to generate frame-level feature vectors.
+
+\vspace{0.25cm}
+
+\item \textbf{Module 4 -- Temporal \& Graph-HIM Analysis}\\
+Construct feature-wise temporal sequences, generate Horizontal Visibility Graphs (HVG), compute HIM distance, and obtain the temporal echo feature vector.
+
+\end{enumerate}
+
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{System Modules (Phase II)}
+
+\begin{enumerate}
+\setcounter{enumi}{4}
+
+\item \textbf{Module 5 -- Feature Fusion}\\
+Normalize and concatenate the fundus and temporal echo feature vectors to obtain a fused feature representation.
+
+\vspace{0.25cm}
+
+\item \textbf{Module 6 -- Feature Optimization}\\
+Optimize the fused feature vector using PCA or ANOVA to obtain the most discriminative features.
+
+\vspace{0.25cm}
+
+\item \textbf{Module 7 -- Classifier Evaluation}\\
+Train and evaluate Decision Tree, SVM, Random Forest, and KNN using the optimized feature set.
+
+\vspace{0.25cm}
+
+\item \textbf{Module 8 -- Performance Evaluation \& Final Prediction}\\
+Compare classifier performance using Accuracy, Precision, Recall, Specificity, F1-score, and AUC-ROC, and select the best-performing classifier for Healthy/CVD prediction.
+
+\end{enumerate}
+
+\end{frame}
+
+
+%------------------------------------------------
+%  14.Algorithm-1
+%------------------------------------------------
+\begin{frame}{Core Algorithm / Processing Logic}
+
+\begin{block}{Algorithm: Fast Fourier Transform (FFT)}
+
+\textbf{Input:} Preprocessed retinal fundus image $I$
+
+\textbf{Output:} Frequency-domain representation $F$
+
+\begin{enumerate}
+    \item Read the preprocessed fundus image $I$.
+    \item Apply Fast Fourier Transform:
+    \[
+    F \leftarrow FFT(I)
+    \]
+    \item Compute the frequency spectrum of $F$.
+    \item Extract frequency-domain texture and structural information.
+    \item Return the frequency representation $F$.
+\end{enumerate}
+
+\end{block}
+
+\end{frame}
+
+% Algorithm-2
+\begin{frame}{Core Algorithm / Processing Logic}
+
+\begin{block}{Algorithm: Earth Mover's Distance (EMD)}
+
+\textbf{Input:} FFT-based frequency representation $F$
+
+\textbf{Output:} Fundus feature vector $V_f$
+
+\begin{enumerate}
+    \item Read the frequency representation $F$.
+    \item Represent the frequency information as weighted distributions.
+    \item Compute the Earth Mover's Distance (EMD) between the distributions.
+    \item Generate the fundus feature vector $V_f$.
+    \item Return $V_f$.
+\end{enumerate}
+
+\end{block}
+
+\end{frame}
+
+% Algorithm-3
+\begin{frame}{Core Algorithm / Processing Logic}
+
+\begin{block}{Algorithm: Handcrafted Feature Extraction}
+
+\textbf{Input:} Preprocessed echocardiogram sequence $E$
+
+\textbf{Output:} Frame-level feature vectors $V_e$
+
+\begin{enumerate}
+    \item Read the preprocessed echocardiogram sequence $E$.
+    \item For each frame $f_i \in E$, extract handcrafted features (e.g., First-order Statistics, GLCM).
+    \item Generate the corresponding frame-level feature vector $v_i$.
+    \item Repeat Steps 2--3 for all frames.
+    \item Return the frame-level feature vectors $V_e$.
+\end{enumerate}
+
+\end{block}
+
+\end{frame}
+
+% Algorithm-4
+\begin{frame}{Core Algorithm / Processing Logic}
+
+\begin{block}{Algorithm: Horizontal Visibility Graph (HVG) Construction}
+
+\textbf{Input:} Frame-level feature vectors $V_e$
+
+\textbf{Output:} Horizontal Visibility Graphs $G$
+
+\begin{enumerate}
+
+\item Read the frame-level feature vectors $V_e$.
+
+\item Arrange each feature across all frames as a temporal sequence.
+
+\item Represent each temporal sample as a graph node.
+
+\item Connect two nodes if all intermediate samples satisfy the horizontal visibility criterion.
+
+\item Construct and return the Horizontal Visibility Graphs $G$.
+
+\end{enumerate}
+
+\end{block}
+
+\vspace{0.25cm}
+
+\[
+y_k < \min(y_i,y_j),
+\qquad
+x_i < x_k < x_j
+\]
+
+\end{frame}
+
+% Algorithm-5
+\begin{frame}{Core Algorithm / Processing Logic}
+
+\begin{block}{Algorithm: Hamming--Ipsen--Mikhailov (HIM) Distance}
+
+\textbf{Input:} Horizontal Visibility Graphs $G$
+
+\textbf{Output:} Temporal echo feature vector $V_t$
+
+\begin{enumerate}
+
+\item Read the Horizontal Visibility Graphs $G$.
+
+\item Compare each graph with the corresponding healthy reference graph.
+
+\item Compute the Hamming distance $H$.
+
+\item Compute the Ipsen--Mikhailov (IM) distance.
+
+\item Compute the HIM distance and generate the temporal echo feature vector $V_t$.
+
+\end{enumerate}
+
+\end{block}
+
+\vspace{0.25cm}
+
+\[
+HIM(G_1,G_2)=
+\frac{\sqrt{H^2+\xi IM^2}}
+{\sqrt{1+\xi}}
+\]
+
+\end{frame}
+
+%------------------------------------------------
+% 15. Technology Stack
+%------------------------------------------------
+
+\begin{frame}{Technology Stack and Resources}
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.4cm}X}
+\toprule
+Category & Selected Technology / Resource \\
+\midrule
+Programming Language & Python \\
+
+Libraries / Frameworks &
+PyTorch, OpenCV, NumPy, SciPy, Scikit-learn, NetworkX, Matplotlib \\
+
+Dataset &
+AIIMS Deoghar Multimodal Dataset \\
+
+Development Tools &
+Jupyter Notebook, Visual Studio Code, Git \\
+
+Hardware & AMD Ryzen 5 Processor, 16 GB RAM,  GPU \\
+
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+
+\section{Project Management}
+
+%------------------------------------------------
+% 16. Timeline
+%------------------------------------------------
+\begin{frame}{Project Timeline}
+\scriptsize
+\begin{tabularx}{\textwidth}{X*{9}{>{\centering\arraybackslash}p{0.72cm}}}
+\toprule
+\textbf{Activity} &
+\textbf{Jul} &
+\textbf{Aug} &
+\textbf{Sep} &
+\textbf{Oct} &
+\textbf{Nov} &
+\textbf{Dec} &
+\textbf{Jan} &
+\textbf{Feb} &
+\textbf{Mar} \\
+\midrule
+
+Literature Review &
+\cellcolor{AccentBlue!35} &
+\cellcolor{AccentBlue!35} &
+&
+&
+&
+&
+&
+&
+\\
+
+Dataset Collection \& Preprocessing &
+&
+\cellcolor{AccentBlue!35} &
+\cellcolor{AccentBlue!35} &
+&
+&
+&
+&
+&
+\\
+
+Fundus Feature Extraction &
+&
+&
+\cellcolor{AccentBlue!35} &
+\cellcolor{AccentBlue!35} &
+&
+&
+&
+&
+\\
+
+Echo Feature Extraction &
+&
+&
+&
+\cellcolor{AccentBlue!35} &
+\cellcolor{AccentBlue!35} &
+&
+&
+&
+\\
+
+Feature Fusion &
+&
+&
+&
+&
+&
+\cellcolor{AccentBlue!35} &
+\cellcolor{AccentBlue!35} &
+&
+\\
+
+Feature Selection \& Classification &
+&
+&
+&
+&
+&
+&
+\cellcolor{AccentBlue!35} &
+\cellcolor{AccentBlue!35} &
+\\
+
+Optimization \& Performance Evaluation &
+&
+&
+&
+&
+&
+&
+&
+\cellcolor{AccentBlue!35} &
+\cellcolor{AccentBlue!35}
+\\
+
+Documentation \& Thesis Preparation &
+&
+\cellcolor{AccentBlue!35} &
+\cellcolor{AccentBlue!35} &
+\cellcolor{AccentBlue!35} &
+\cellcolor{AccentBlue!35} &
+\cellcolor{AccentBlue!35} &
+\cellcolor{AccentBlue!35} &
+\cellcolor{AccentBlue!35} &
+\cellcolor{AccentBlue!35}
+\\
+
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+%------------------------------------------------
+% 17. Responsibilities
+%------------------------------------------------
+
+\begin{frame}{Team Responsibilities}
+  \small
+  \begin{tabularx}{\textwidth}{>{\bfseries}p{3.3cm}X p{2.3cm}}
+    \toprule
+    Team Member & Responsibilities & Current Status \\
+    \midrule
+    Nithiskumar J &
+    Literature review, Architecture design, model development, documentation &
+    In progress \\
+    
+    Piranow C &
+    Data preparation, model development, performance evaluation, documentation &
+    In progress \\
+    
+    Sabarithan P &
+    System integration, testing, presentation preparation, documentation &
+    In progress \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+%------------------------------------------------
+% 18. References
+%------------------------------------------------
+\begin{frame}[allowframebreaks]{References}
+\footnotesize
+\begin{thebibliography}{13}
+
+\bibitem{ref1}
+World Health Organization (WHO),
+``Cardiovascular Diseases (CVDs),''
+2025.
+Available: \url{https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)}
+
+\bibitem{ref2}
+G.~A. Roth et al.,
+``Global Burden of Cardiovascular Diseases and Risk Factors, 1990--2023,''
+\emph{Journal of the American College of Cardiology},
+2025.
+DOI: \url{https://doi.org/10.1016/j.jacc.2025.05.009}
+
+\bibitem{ref3}
+Global Burden of Disease (GBD) Study,
+``Global Burden of Cardiovascular Diseases,''
+Institute for Health Metrics and Evaluation (IHME),
+2023.
+Available: \url{https://www.healthdata.org/research-analysis/gbd}
+
+\bibitem{ref4}
+World Heart Federation,
+\emph{World Heart Report},
+2023.
+Available: \url{https://world-heart-federation.org/resources/world-heart-report-2023/}
+
+\bibitem{ref5}
+R.~Poplin, P.~V. Varadarajan, K.~Blumer, et al.,
+``Prediction of cardiovascular risk factors from retinal fundus photographs via deep learning,''
+\emph{Nature Biomedical Engineering},
+vol.~2, no.~3, pp.~158--164, 2018.
+DOI: \url{https://doi.org/10.1038/s41551-018-0195-0}
+
+\framebreak
+
+\bibitem{ref6}
+A.~Ghorbani, D.~Ouyang, A.~Abid, et al.,
+``Deep learning interpretation of echocardiograms,''
+\emph{npj Digital Medicine},
+vol.~3, no.~1, p.~10, 2020.
+DOI: \url{https://doi.org/10.1038/s41746-019-0216-8}
+
+\bibitem{ref7}
+D.~Ouyang, H.~He, A.~Ghorbani, et al.,
+``Video-based AI for beat-to-beat assessment of cardiac function,''
+\emph{Nature},
+vol.~580, pp.~252--256, 2020.
+DOI: \url{https://doi.org/10.1038/s41586-020-2145-8}
+
+\bibitem{ref8}
+M.~Christensen, M.~Vukadinovic, N.~Yuan, D.~Ouyang, et al.,
+``Vision--language foundation model for echocardiogram interpretation,''
+\emph{Nature Medicine},
+vol.~30, pp.~1481--1488, 2024.
+DOI: \url{https://doi.org/10.1038/s41591-024-02959-y}
+
+\bibitem{ref9}
+L.~Y. Li, A.~A. Isaksen, B.~Lebiecka-Johansen, K.~Funck,
+V.~Thambawita, S.~Byberg, T.~H. Andersen,
+O.~Norgaard, and A.~Hulman,
+``Prediction of Cardiovascular Markers and Diseases Using Retinal Fundus Images and Deep Learning: A Systematic Scoping Review,''
+\emph{European Heart Journal -- Digital Health},
+vol.~5, no.~6, pp.~660--669, 2024.
+DOI: \url{https://doi.org/10.1093/ehjdh/ztae068}
+
+\framebreak
+
+\bibitem{ref10}
+A.~Esteva et al.,
+``A guide to deep learning in healthcare,''
+\emph{Nature Medicine},
+vol.~25, pp.~24--29, 2019.
+DOI: \url{https://doi.org/10.1038/s41591-018-0316-z}
+
+\bibitem{ref11}
+E.~J. Topol,
+``High-performance medicine: the convergence of human and artificial intelligence,''
+\emph{Nature Medicine},
+vol.~25, pp.~44--56, 2019.
+DOI: \url{https://doi.org/10.1038/s41591-018-0300-7}
+
+\bibitem{ref12}
+M.~Raghu and E.~Schmidt,
+``A Survey of Deep Learning for Scientific Discovery,''
+\emph{arXiv preprint arXiv:2003.11755},
+2020.
+Available: \url{https://arxiv.org/abs/2003.11755}
+
+\bibitem{ref13}
+Y.~C. Lee, J.~Cha, et al.,
+``Multimodal deep learning of fundus abnormalities and traditional risk factors for cardiovascular risk prediction,''
+\emph{npj Digital Medicine},
+vol.~6, no.~1, p.~14, 2023.
+DOI: \url{https://doi.org/10.1038/s41746-023-00748-4}
+
+\bibitem{ref14}
+K.~A. Muthukumar, D.~Nandi, P.~Ranjan, \textit{et al.},
+``Integrating electrocardiogram and fundus images for early detection of cardiovascular diseases,''
+\emph{Scientific Reports},
+vol.~15, Art.~no.~4390, 2025.
+DOI: \url{https://doi.org/10.1038/s41598-025-87634-z}
+
+\end{thebibliography}
+\end{frame}
+
+%------------------------------------------------
+% 18. Thank you
+%------------------------------------------------
+\begin{frame}[plain]
+  \centering
+  \vfill
+  {\usebeamerfont{title}\color{UniversityBlue}\Huge Thank You}\par
+  \vspace{0.5cm}
+  {\Large Questions and Discussion}\par
+  \vspace{0.8cm}
+  \vfill
+\end{frame}
+
+\end{document}
