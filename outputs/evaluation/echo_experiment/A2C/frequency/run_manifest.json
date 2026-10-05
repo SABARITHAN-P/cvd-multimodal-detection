@@ -1,0 +1,7 @@
+{
+  "view_arm": "A2C",
+  "signal_config": "frequency",
+  "n_folds": 5,
+  "n_classifiers": 12,
+  "seed": 42
+}

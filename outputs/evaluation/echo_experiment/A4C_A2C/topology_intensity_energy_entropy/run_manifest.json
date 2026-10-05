@@ -1,0 +1,7 @@
+{
+  "view_arm": "A4C+A2C",
+  "signal_config": "topology_intensity_energy_entropy",
+  "n_folds": 5,
+  "n_classifiers": 12,
+  "seed": 42
+}

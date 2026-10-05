@@ -1,0 +1,7 @@
+{
+  "view_arm": "A4C+A2C",
+  "signal_config": "regional_intensity_basic",
+  "n_folds": 5,
+  "n_classifiers": 5,
+  "seed": 42
+}

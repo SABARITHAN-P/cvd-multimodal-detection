@@ -1,0 +1,16 @@
+repeat,fold,classifier,tn,fp,fn,tp
+0,0,decision_tree,7,3,8,8
+0,0,random_forest,6,4,6,10
+0,0,svm_rbf,7,3,9,7
+0,1,decision_tree,5,5,2,14
+0,1,random_forest,6,4,2,14
+0,1,svm_rbf,5,5,8,8
+0,2,decision_tree,4,6,9,7
+0,2,random_forest,5,5,7,9
+0,2,svm_rbf,6,4,9,7
+0,3,decision_tree,9,1,8,8
+0,3,random_forest,8,2,8,8
+0,3,svm_rbf,9,1,11,5
+0,4,decision_tree,2,8,4,12
+0,4,random_forest,5,5,5,11
+0,4,svm_rbf,4,6,10,6

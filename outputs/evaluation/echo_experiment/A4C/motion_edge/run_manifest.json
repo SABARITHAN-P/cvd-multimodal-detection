@@ -1,0 +1,7 @@
+{
+  "view_arm": "A4C",
+  "signal_config": "motion_edge",
+  "n_folds": 5,
+  "n_classifiers": 12,
+  "seed": 42
+}

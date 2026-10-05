@@ -76,11 +76,13 @@ from imblearn.ensemble import BalancedRandomForestClassifier, RUSBoostClassifier
 try:
     from scripts.fundus_deep_classifiers import TorchMLPClassifier, TorchCNN1DClassifier
     TORCH_AVAILABLE = True
-except OSError:
-    # This machine's Windows Application Control policy blocks torch's DLLs
-    # from loading (WinError 4551) -- an IT-enforced restriction, not a code
-    # bug. Genuine PyTorch deep learning is unavailable in this environment;
-    # the grid falls back to the imbalance-aware classical ensembles below.
+except (OSError, ImportError):
+    # Either this machine's Windows Application Control policy blocks torch's
+    # DLLs from loading (WinError 4551, surfaces as OSError) -- an IT-enforced
+    # restriction, not a code bug -- or torch is simply not installed in this
+    # environment (ModuleNotFoundError, a subclass of ImportError). Either
+    # way, genuine PyTorch deep learning is unavailable; the grid falls back
+    # to the imbalance-aware classical ensembles below.
     TORCH_AVAILABLE = False
 
 from src.core.exceptions import FeatureExtractionError
