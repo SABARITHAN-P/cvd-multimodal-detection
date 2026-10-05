@@ -1,0 +1,762 @@
+% Compile twice with: pdflatex r2_reviewreport.tex
+% Keep ssnreview.cls and the optional logo in the same folder.
+\documentclass{ssnreview}
+% Content-only additions (no style/layout change): amsmath/amssymb are required for the
+% norm, transpose, KL-divergence, and real-space notation used in the Methodology chapter.
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\projecttitle{Cardiovascular Disease Identification using Multimodal
+Echocardiogram and Fundus Images}
+\reviewnumber{REVIEW REPORT -- II}
+\students{%
+  Nithiskumar J (3122235001091)\\
+  Piranow C (3122235001096)\\
+  Sabarithan P (3122235001108)\\
+  }
+\supervisor{Dr. P. Mirunalini, Associate Professor}
+\department{Department of Computer Science and Engineering}
+\institution{Sri Sivasubramaniya Nadar College of Engineering}
+\academicyear{2026--2027}
+\collegelogo{ssn-logo.png}
+
+\begin{document}
+\makereviewtitle
+\reviewfrontmatter
+
+\begin{reviewabstract}
+Cardiovascular diseases (CVDs) remain the leading cause of mortality worldwide, and
+retinal fundus imaging and echocardiography each provide complementary, non-invasive
+evidence of cardiovascular status. Most existing computer-aided systems analyze the two
+modalities independently, and the primary datasets available for this project have no
+patient-level correspondence between them. This report presents the implemented
+methodology and evaluation of a classical (non-deep-learning) multimodal feature-fusion
+framework that addresses this constraint. Fundus images (97 patients: 78 Normal,
+19 Abnormal) are converted into a 12-dimensional Baseline representation via 2D Fast
+Fourier Transform log-magnitude spectra, radial frequency-band partitioning, and Earth
+Mover's Distance to a training-fold-only healthy reference. Echocardiogram videos
+(130-patient primary two-view cohort) are converted into a 62-dimensional representation
+via frame-level handcrafted spatial descriptors, Horizontal Visibility Graphs, and the
+Hamming--Ipsen--Mikhailov (HIM) graph distance. Because the two cohorts share no common
+patients, a class-conditional entropic Gromov-Wasserstein (GW) optimal-transport coupling
+is solved separately for the Normal and Abnormal sub-populations against a fixed Echo
+target cohort, converted into 62-dimensional barycentric pseudo-targets, and generalized
+to any Fundus patient via a standardized, leave-one-out-regularized multi-output Ridge
+regression. Both class-conditional estimated Echo vectors are concatenated with the
+original Fundus vector into a 136-dimensional representation and evaluated through a
+StandardScaler, ANOVA feature selection ($k=68$), PCA (95\% explained variance), SMOTE,
+and four classical classifiers (Decision Tree, Random Forest, SVM-RBF, KNN), under a
+25-fold patient-level repeated stratified cross-validation protocol. All 25 folds
+completed, with the GW translation converging in every fold, an explicit leakage audit
+passing in every fold, and the pipeline shown to be exactly reproducible across
+independent runs. Across the 25 folds, the highest observed multimodal Balanced Accuracy
+and MCC were obtained by Random Forest ($0.630$ and $0.224$ respectively), and the highest
+observed Accuracy and Specificity were obtained by SVM-RBF ($0.693$ and $0.798$); no
+single classifier is identified as best overall. These results demonstrate the
+methodological feasibility of the proposed unpaired, class-conditional multimodal fusion
+pipeline; they are not presented as evidence of clinical diagnostic validity.
+
+\keywords{Multimodal Fusion; Gromov-Wasserstein Optimal Transport; Retinal Fundus Imaging; Echocardiography; Cardiovascular Disease Classification}
+\end{reviewabstract}
+
+\chapter{Introduction}
+Cardiovascular diseases (CVDs) are the leading cause of mortality worldwide, and early,
+non-invasive, and accessible screening remains an important open problem in clinical
+informatics. Two widely available imaging modalities each carry complementary
+cardiovascular evidence: echocardiography directly visualizes cardiac chamber morphology
+and functional abnormalities, while retinal fundus imaging captures microvascular changes
+that are known to correlate with systemic and cardiovascular health. Most existing
+computer-aided diagnostic systems analyze these two modalities in isolation. In this
+project's own datasets, the two modalities are also collected from disjoint patient
+populations, so a system that requires patient-level Fundus--Echo pairs to train a
+multimodal model cannot be applied directly: the primary Fundus cohort (97 patients) and
+the primary Echo cohort (130 patients) share no common patient identifiers, and only a
+small, separately reserved 17-patient AIIMS paired dataset has genuine patient-level
+correspondence, held out entirely for a future evaluation rather than used for training.
+This motivates a distribution-level approach: instead of learning a mapping from one
+specific Fundus image to one specific Echo video, the framework learns to match the
+\emph{distribution} of Fundus patients to the \emph{distribution} of Echo patients,
+separately within each diagnostic class, and uses this match to estimate an Echo-like
+feature vector for any Fundus patient. This project implements and evaluates such a
+framework entirely from classical (non-deep-learning) signal-processing and
+machine-learning components.
+
+\section{Objectives}
+\begin{enumerate}[label=\arabic*.]
+  \item To implement Fundus preprocessing and feature extraction, producing a
+        12-dimensional frequency-domain Baseline representation per patient.
+  \item To implement Echo preprocessing and feature extraction, including temporal
+        frame-level descriptors and Horizontal-Visibility-Graph/HIM-distance-based
+        analysis, producing a 62-dimensional representation per patient.
+  \item To design and implement a classical, non-deep-learning class-conditional
+        cross-modal mapping, based on entropic Gromov-Wasserstein optimal transport and
+        out-of-sample Ridge regression, that estimates an Echo-like feature representation
+        for a Fundus patient without requiring patient-level Fundus--Echo pairing.
+  \item To implement a 136-dimensional multimodal fused representation combining the
+        original Fundus features with both class-conditional estimated Echo
+        representations.
+  \item To implement a leakage-safe feature-optimization and classification pipeline
+        (feature selection, dimensionality reduction, class-balancing, and classical
+        classification) on the fused representation, and to evaluate it under a
+        patient-level, repeated, stratified cross-validation protocol, verifying its
+        numerical convergence, leakage-safety, and reproducibility.
+\end{enumerate}
+
+
+\chapter{First Review - Queries and Answers}
+\begin{itemize}
+  \item \textbf{Query 1 -- Change the diagram in the report.}\\
+  \textbf{Answer:} Addressed prior to Review~1 submission -- the diagram was updated and
+  the revised Review~1 report was submitted with the corrected image.
+
+  \item \textbf{Query 2 -- Add a brief description of each research paper before the
+  literature survey table.}\\
+  \textbf{Answer:} Addressed prior to Review~1 submission -- a brief description of each
+  paper was added before the literature survey table in the Review~1 report. Since these
+  six papers directly support the classical methodology described in Chapter~4, their
+  descriptions and the summary table (Table~\ref{tab:litsurvey}) are reproduced below for
+  reference.
+
+  \emph{Klein et al., ``GENOT: Entropic (Gromov) Wasserstein Flow Matching with
+  Applications to Single-Cell Genomics'' \cite{klein_genot}.} Formalizes the mathematical distinction between linear entropic OT,
+  quadratic entropic OT (Gromov-Wasserstein), and fused GW, and confirms that GW alone can
+  match two incomparable source/target spaces without a cross-domain cost. Its own proposed
+  generator (GENOT-Q/F) is a trainable neural conditional flow-matching model, investigated
+  but \emph{not adopted} since it conflicts with this project's classical, non-deep-learning
+  constraint; its appendix separately documents a classical baseline -- discrete GW extended
+  out-of-sample via a barycentric projection followed by linear regression
+  (``GW-LR/FGW-LR'') -- which is the direct methodological ancestor of the
+  GW$+$Ridge translation stage implemented in this project.
+
+  \emph{Sebbouh, Cuturi, and Peyr\'e, ``Structured Transforms Across Spaces with
+  Cost-Regularized Optimal Transport'' \cite{sebbouh_cost}.} Proposes an out-of-sample OT
+  mapping mechanism based on a \emph{learned linear transform} between the two spaces. Not
+  compatible with this project's fixed, precomputed intra-domain costs, and not adopted.
+
+  \emph{Perrot, Courty, Flamary, and Habrard, ``Mapping Estimation for Discrete Optimal
+  Transport'' \cite{perrot_mapping}.} Provides a verified out-of-sample mapping mechanism
+  for \emph{linear} OT, which requires a direct cross-domain cost; not applicable to this
+  project's cross-domain-cost-free GW setting, and not adopted.
+
+  \emph{Chavan, Ranjan, Shrivastav, and Janardhanan, ``EMD and Horizontal Visibility Graph
+  Based Disease Tagging for Covid-Positive Chest Radiographs'' \cite{chavan_hvg}.}
+  Demonstrates representing a subject's signal as a Horizontal Visibility Graph and using
+  distance-based comparison against a class representative for disease tagging; the
+  methodological basis for this project's Echo HVG construction and healthy-representative
+  selection rule.
+
+  \emph{Jurman, Visintainer, Filosi, Riccadonna, and Furlanello, ``The HIM Glocal Metric and
+  Kernel for Network Comparison and Classification'' \cite{jurman_him}.} Defines the
+  combined Hamming--Ipsen--Mikhailov (HIM) distance; the direct source for the graph-distance
+  formula used throughout this project's Echo pipeline.
+
+  \emph{Ipsen and Mikhailov, ``Evolutionary Reconstruction of Networks''
+  \cite{ipsen_mikhailov}.} Introduces the spectral-density model underlying the
+  Ipsen-Mikhailov component of the HIM distance.
+
+  \begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{p{2.6cm}p{3.2cm}p{2.8cm}p{4.2cm}}
+  \toprule
+  Author(s), Year & Focus & Method & Relevance / Limitation for this project \\
+  \midrule
+  Klein et al.\ \cite{klein_genot} & Cross-modal OT translation (GENOT) & Neural flow-matching generator; classical GW-LR baseline (appendix) & Neural generator not adopted (no-deep-learning constraint); classical GW-LR baseline directly adopted \\
+  Sebbouh et al.\ \cite{sebbouh_cost} & Out-of-sample OT mapping & Learned linear transform + cost-regularized OT & Requires a learned transform; incompatible with this project's fixed, precomputed costs \\
+  Perrot et al.\ \cite{perrot_mapping} & Out-of-sample OT mapping & Discrete linear-OT mapping estimation & Defined for linear OT with a cross-domain cost; not applicable to this project's GW setting \\
+  Chavan et al.\ \cite{chavan_hvg} & Graph-based disease tagging & EMD $+$ Horizontal Visibility Graphs & Source of the HVG construction / representative-selection principle used for Echo \\
+  Jurman et al.\ \cite{jurman_him} & Network/graph comparison & Combined HIM metric & Direct source of the Echo graph-distance formula \\
+  Ipsen and Mikhailov \cite{ipsen_mikhailov} & Network reconstruction & Spectral-density graph model & Underlying spectral-density term inside the HIM distance \\
+  \bottomrule
+  \end{tabular}
+  \caption{Literature survey summary of the papers reviewed for this project's translation and Echo-representation methodology.}
+  \label{tab:litsurvey}
+  \end{table}
+
+  \item \textbf{Query 3 -- Compare different fusion techniques and justify the best one
+  with justification; move fusion work to Phase 1.}\\
+  \textbf{Answer:} Multimodal fusion is conventionally categorized into three levels, and
+  each was considered. \emph{Data/early fusion} combines raw data from both modalities
+  before feature extraction; not applicable here, since the two cohorts share no common
+  patients and there is no patient-level raw signal to combine. \emph{Decision/late fusion}
+  classifies each modality independently and combines the classifier outputs; not directly
+  applicable either, since it still requires an actual Echo-side output per Fundus patient,
+  which in turn requires the same class-conditional translation this project already
+  performs -- making decision fusion a strict subset of, rather than an alternative to, the
+  approach adopted. \emph{Feature-level (intermediate) fusion} -- concatenating
+  modality-specific feature vectors before classification -- is the level adopted in this
+  project (Section~4.2, Module 5), because it is the only one of the three levels
+  compatible with the project's core constraint of no patient-level Fundus--Echo pairing,
+  while still letting the classifier learn joint patterns across both modalities. This is
+  not claimed to be optimal among all conceivable fusion strategies; it is justified
+  specifically by its compatibility with the unpaired-data constraint. Separately, the
+  fusion work itself -- originally planned for a later phase, after the Fundus and Echo
+  pipelines were completed independently -- was advanced into Phase 1 per this panel's
+  guidance, and has now been fully implemented and evaluated within Phase 1, as reported in
+  Chapter~6.
+\end{itemize}
+
+
+\chapter{Problem statement}
+\textbf{Input:} Fundus images (four required views: OD, OS, DG, SG) from one patient
+cohort, and echocardiogram videos (two required views: A4C, A2C) from a separate,
+disjoint patient cohort, each with its own binary Normal/Abnormal cardiovascular label.
+\textbf{Constraint:} no direct patient-level correspondence exists between the two primary
+cohorts, and no deep-learning component may be used anywhere in the pipeline.
+\textbf{Challenge:} how to exploit complementary information from both modalities for a
+given Fundus patient without requiring a real, paired Echo scan for that patient.
+\textbf{Approach:} a distribution-level, class-conditional cross-modal mapping using
+entropic Gromov-Wasserstein optimal transport, followed by a classical out-of-sample Ridge
+regression extension, to estimate an Echo-like representation for any Fundus patient.
+\textbf{Output:} for each Fundus patient, a 136-dimensional multimodal feature
+representation and a predicted Normal/Abnormal classification. \textbf{Criteria:} the
+pipeline must be free of training/validation leakage at every stage (GW fitting, Ridge
+fitting, feature selection, dimensionality reduction, class balancing, and classifier
+training), and is evaluated under patient-level cross-validation using eight standard
+classification metrics -- Accuracy, Precision, Recall, Specificity, F1-score, ROC-AUC,
+Balanced Accuracy, and the Matthews Correlation Coefficient (MCC).
+
+\chapter{Methodology}
+Describe the complete workflow used to achieve the objectives.
+\section{Proposed Workflow}
+\begin{enumerate}[label=\textbf{Step \arabic*:}]
+  \item Collect and preprocess Fundus images and Echo videos independently, and extract
+        each modality's own fixed-dimensional feature representation (12-D Fundus,
+        62-D Echo).
+  \item Within each Fundus outer cross-validation training fold, solve a class-conditional
+        Gromov-Wasserstein coupling between the Fundus training distribution and a fixed
+        Echo target cohort, separately for the Normal and Abnormal classes.
+  \item Convert each coupling into 62-D barycentric pseudo-targets and fit a class-specific
+        Ridge regression that generalizes the translation to any Fundus patient.
+  \item Concatenate the original 12-D Fundus vector with both class-conditional 62-D
+        estimated Echo vectors into a 136-D fused representation.
+  \item Select and reduce features (ANOVA, PCA), balance the training classes (SMOTE), and
+        train classical classifiers on the fused representation.
+  \item Evaluate on the held-out validation fold using eight classification metrics,
+        repeated across 25 outer folds, and verify leakage-safety and reproducibility.
+\end{enumerate}
+
+\section{Architectural Design for Proposed System}
+Figure~\ref{fig:architecture} shows the implemented pipeline's data flow: a Fundus branch
+and an Echo branch feed two parallel, class-conditional Gromov-Wasserstein/Ridge mappings
+(Normal and Abnormal), whose outputs are combined with the original Fundus features into
+the multimodal fused representation, which then passes through feature optimization and
+classification.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.9, every node/.style={font=\scriptsize}]
+  % Inputs
+  \draw[rounded corners,thick,fill=blue!8] (0,9.2) rectangle (5,10.1);
+  \node at (2.5,9.65) {Fundus training patients (per outer fold)};
+  \draw[->,thick] (2.5,9.2) -- (2.5,8.6);
+
+  \draw[rounded corners,thick,fill=blue!8] (7.4,9.2) rectangle (13.4,10.1);
+  \node at (10.4,9.65) {Fixed Echo target cohort $T_{\text{GENOT}}$ (40 Normal, 64 Abnormal)};
+  \draw[->,thick] (8.9,9.2) -- (8.9,8.6);
+  \draw[->,thick] (11.9,9.2) -- (11.9,8.6);
+
+  % Split into Normal / Abnormal columns
+  \node[align=center] at (1.2,8.3) {\textbf{Normal branch}};
+  \node[align=center] at (3.8,8.3) {\textbf{Abnormal branch}};
+
+  % Normal column
+  \draw[rounded corners,thick,fill=orange!12] (-0.2,7.2) rectangle (2.6,8.1);
+  \node[align=center] at (1.2,7.65) {Normal GW\\coupling $P_{\text{Normal}}$};
+  \draw[->,thick] (1.2,7.2) -- (1.2,6.4);
+  \draw[rounded corners,thick,fill=orange!12] (-0.2,5.5) rectangle (2.6,6.4);
+  \node[align=center] at (1.2,5.95) {Barycentric\\pseudo-targets};
+  \draw[->,thick] (1.2,5.5) -- (1.2,4.7);
+  \draw[rounded corners,thick,fill=orange!12] (-0.2,3.8) rectangle (2.6,4.7);
+  \node[align=center] at (1.2,4.25) {Normal Ridge\\regression};
+
+  % Abnormal column
+  \draw[rounded corners,thick,fill=teal!12] (2.8,7.2) rectangle (5.8,8.1);
+  \node[align=center] at (4.3,7.65) {Abnormal GW\\coupling $P_{\text{Abnormal}}$};
+  \draw[->,thick] (4.3,7.2) -- (8.9,6.4);
+  \draw[->,thick] (4.3,7.2) -- (4.3,6.4);
+  \draw[rounded corners,thick,fill=teal!12] (2.8,5.5) rectangle (5.8,6.4);
+  \node[align=center] at (4.3,5.95) {Barycentric\\pseudo-targets};
+  \draw[->,thick] (4.3,5.5) -- (4.3,4.7);
+  \draw[rounded corners,thick,fill=teal!12] (2.8,3.8) rectangle (5.8,4.7);
+  \node[align=center] at (4.3,4.25) {Abnormal Ridge\\regression};
+
+  \draw[->,thick] (1.2,3.8) -- (5.1,3.0);
+  \draw[->,thick] (4.3,3.8) -- (5.9,3.0);
+
+  % Fusion
+  \draw[rounded corners,thick,fill=purple!10] (3.2,2.1) rectangle (10.2,3.0);
+  \node[align=center] at (6.7,2.55) {136-D fusion: Fundus (12-D) $\Vert$ $\hat{\mathbf{y}}_{\text{Normal}}$ (62-D) $\Vert$ $\hat{\mathbf{y}}_{\text{Abnormal}}$ (62-D)};
+
+  \draw[->,thick] (6.7,2.1) -- (6.7,1.3);
+
+  % Downstream
+  \draw[rounded corners,thick,fill=yellow!15] (2.2,0.4) rectangle (11.2,1.3);
+  \node at (6.7,0.85) {StandardScaler $\rightarrow$ ANOVA ($k{=}68$) $\rightarrow$ PCA (95\%) $\rightarrow$ SMOTE};
+
+  \draw[->,thick] (6.7,0.4) -- (6.7,-0.4);
+
+  \draw[rounded corners,thick,fill=yellow!15] (2.2,-1.3) rectangle (11.2,-0.4);
+  \node at (6.7,-0.85) {Decision Tree / Random Forest / SVM-RBF / KNN $\rightarrow$ 8 evaluation metrics};
+\end{tikzpicture}
+\caption{Architecture of the implemented multimodal fusion pipeline, showing the two
+parallel class-conditional GW/Ridge branches (Normal, Abnormal) that are combined only at
+the fusion stage}\label{fig:architecture}
+\end{figure}
+
+\section{Modules}
+For each module, its purpose, inputs, processing, outputs, and dependencies are described
+below. Modules 1--4 (Phase I: multimodal feature construction) and Modules 5--8
+(Phase II: feature optimization, classification, and evaluation) together correspond to
+the now-completed Phase 1 project scope (see Chapter~2, Query 3).
+
+\subsection{Module 1: Data Collection \& Preprocessing}
+\textbf{Inputs:} raw Fundus images (AIIMS Deoghar collection) and raw Echo videos
+(public two-view HMC-QU cohort). \textbf{Processing:} Fundus patient identification and
+dataset-handling policy (one permanently-excluded baseline patient, one missing-folder
+patient, patients with a missing required view excluded, and a reserved ICU cohort held
+out for validation), yielding the frozen 97-patient (78 Normal, 19 Abnormal) evaluation
+cohort with four required views (OD, OS, DG, SG) per patient. Echo patient-universe
+construction restricted to the primary two-view (A4C, A2C) 130-patient cohort, further
+partitioned, once and fixed, into an evaluation-only subset $T_{\text{test}}$
+(26 patients: 10 Normal, 16 Abnormal, held out from all fitting/selection) and a
+translation-target subset $T_{\text{GENOT}}$ (104 patients: 40 Normal, 64 Abnormal).
+\textbf{Excluded/held-out data:} a separate 17-patient AIIMS paired Fundus--Echo dataset is
+reserved exclusively for a future Estimated-vs-Real evaluation and is not used anywhere in
+this pipeline. \textbf{Outputs:} a leakage-free, patient-level manifest for each modality.
+
+\subsection{Module 2: Fundus Feature Extraction}
+\textbf{Inputs:} the four required Fundus views per patient. \textbf{Processing:} a
+seven-stage preprocessing pipeline (blur inspection, circular field-of-view cropping,
+resizing to $512\times512$, green-channel isolation for OD/OS, $3\times3$ median noise
+reduction, Contrast-Limited Adaptive Histogram Equalization, $Z$-score standardization),
+followed by a 2D Fast Fourier Transform log-magnitude spectrum
+$S_v(u,w)=\log(1+|\mathcal{F}\{I_v(x,y)\}|)$ per view, partitioned into three concentric
+log-radial frequency bands (Low, Mid, High), and the Earth Mover's Distance
+(1-Wasserstein distance) between each patient's band histogram and a
+\emph{training-fold-only} Normal healthy-reference pool, rebuilt independently inside
+every cross-validation training fold. \textbf{Output:} the 12-dimensional Baseline Fundus
+representation (4 views $\times$ 3 bands) used both as the classical Fundus classifier
+input and as the intra-domain input for the GW translation stage.
+
+\subsection{Module 3: Echo Feature Extraction}
+\textbf{Inputs:} A4C and A2C echocardiogram videos per patient. \textbf{Processing:} each
+video is decomposed frame-by-frame into first-order intensity statistics and
+Gray-Level Co-occurrence Matrix (GLCM) texture properties, forming 31 temporal channel
+sequences per view (62 total across both views). \textbf{Output:} 62 temporal channel
+sequences per patient, passed to Module 4 for graph-based analysis.
+
+\subsection{Module 4: Temporal \& Graph-HIM Analysis}
+\textbf{Inputs:} the 62 temporal channel sequences produced by Module 3.
+\textbf{Processing:} each channel sequence is resampled to a fixed temporal length and
+converted into a Horizontal Visibility Graph (HVG). For each channel, the
+Hamming--Ipsen--Mikhailov (HIM) distance is computed between the patient's own HVG and a
+fixed healthy-reference representative graph, selected (within the Normal candidate
+population) as the graph with minimum average pairwise HIM distance to the rest of that
+population. \textbf{Output:} the 62-dimensional Echo representation, formed by
+concatenating the 31 A4C-derived and 31 A2C-derived HIM distances,
+$\mathbf{y}_{\text{Echo}} = [\text{A4C}_1,\ldots,\text{A4C}_{31},\text{A2C}_1,\ldots,\text{A2C}_{31}] \in \mathbb{R}^{62}$.
+
+\subsection{Module 5: Class-Conditional Multimodal Feature Fusion}
+\textbf{Inputs:} the 12-D Fundus representation (Module 2) and the 62-D Echo
+representation (Module 4), for the fixed Echo target cohort $T_{\text{GENOT}}$ and the
+current outer fold's Fundus training patients. There is \emph{no} patient-level pairing
+between these inputs. \textbf{Processing:} for each class $c\in\{\text{Normal},
+\text{Abnormal}\}$ independently, an entropic Gromov-Wasserstein coupling
+$P_c\in\mathbb{R}^{n_c\times m_c}$ is solved between that fold's $n_c$ Fundus training
+patients of class $c$ and the fixed Echo target sub-population $T_{\text{GENOT},c}$
+($m_{\text{Normal}}=40$, $m_{\text{Abnormal}}=64$), using only intra-domain pairwise costs
+$C_X$ (mean pairwise 1-Wasserstein distance over the 12-D Fundus representation) and
+$C_Y$ (mean pairwise HIM distance over the 62-D Echo representation), with no
+cross-domain cost between them:
+\[
+\min_{P_c} \sum_{i,i',j,j'} \big|C_X(i,i') - C_Y(j,j')\big|^2 P_c(i,j)\,P_c(i',j')
+\;+\; \varepsilon\, \mathrm{KL}\!\left(P_c \,\|\, \mu\nu^{\top}\right).
+\]
+The coupling is solved via log-domain Sinkhorn iterations ($\varepsilon=0.01$, maximum
+2000 iterations, marginal tolerance $10^{-6}$), with convergence independently
+re-verified from the coupling's own marginal errors. Each training patient's coupling row
+is then converted into a 62-D barycentric pseudo-target,
+$\tilde{\mathbf{y}}_i=(\sum_j P_c(i,j)\mathbf{y}_j)/(\sum_j P_c(i,j))$, and a class-specific
+standardized multi-output Ridge regression,
+$\min_{W,b}\lVert Y_{\text{std}}-X_{\text{std}}W-b\rVert_F^2+\lambda\lVert W\rVert_F^2$
+(intercept unpenalized, $\lambda$ selected via exact leave-one-out cross-validation on
+training data only, over the fixed grid
+$\{0,10^{-3},10^{-2},10^{-1},10^{0},10^{1},10^{2},10^{3},10^{4}\}$), generalizes this
+mapping to \emph{any} Fundus patient. For every Fundus patient $\mathbf{x}^*$, both
+class-specific Ridge mappings are applied -- \emph{without ever using that patient's true
+class label} -- producing two 62-D estimated Echo vectors
+$\hat{\mathbf{y}}_{\text{Normal}}(\mathbf{x}^*)$ and
+$\hat{\mathbf{y}}_{\text{Abnormal}}(\mathbf{x}^*)$; both estimates are always retained.
+\textbf{Output:} the 136-D fused representation
+$\mathbf{z}(\mathbf{x}^*) = [\mathbf{x}^* \Vert \hat{\mathbf{y}}_{\text{Normal}}(\mathbf{x}^*) \Vert \hat{\mathbf{y}}_{\text{Abnormal}}(\mathbf{x}^*)] \in \mathbb{R}^{136}$
+($12+62+62=136$), for every Fundus patient.
+
+\subsection{Module 6: Feature Optimization}
+\textbf{Inputs:} the 136-D fused representation for the current fold's training and
+validation patients. \textbf{Processing (fit on training data only):} a StandardScaler is
+fit on the training fold; a univariate ANOVA $F$-test SelectKBest procedure retains the
+$k=68$ most discriminative features (extending, to the fused 136-D space, the same
+dimensionality-based convention already used for the standalone 62-D Echo representation,
+$k=31$); Principal Component Analysis (PCA) is then fit, retaining the minimum number of
+components required to explain 95\% of the training data's variance; finally, the
+Synthetic Minority Over-sampling Technique (SMOTE) is applied to the training data only
+(never validation data), with $k_{\text{neighbors}}$ clamped to
+$\min(5,n_{\text{minority}}-1)$. \textbf{Output:} optimized, class-balanced training
+features and separately transformed (never resampled) validation features.
+
+\subsection{Module 7: Classifier Evaluation}
+\textbf{Inputs:} the optimized features from Module 6. \textbf{Processing:} four classical
+classifiers are trained on the training fold and evaluated on the validation fold --
+Decision Tree, Random Forest, Support Vector Machine with a radial basis function kernel
+(SVM-RBF), and $k$-Nearest Neighbours (KNN). No deep-learning or neural architecture is
+used. Each classifier's role is to provide an independent, non-deep-learning view of the
+fused representation's discriminative structure, so that classifier-specific
+precision/recall/specificity trade-offs can be compared and evaluated rather than reduced
+to a single verdict. \textbf{Output:} per-patient predicted labels and scores for each
+classifier.
+
+\subsection{Module 8: Performance Evaluation \& Final Prediction}
+\textbf{Inputs:} predictions from Module 7 across all outer folds. \textbf{Processing:} a
+patient-level Repeated Stratified 5-Fold Cross-Validation protocol (5 repeats, seed 42,
+25 total outer folds) is used; within every fold, all fitting in Modules 5--6 (GW, Ridge,
+StandardScaler, ANOVA, PCA, SMOTE) uses only that fold's own training patients, and
+validation-fold patients contribute to no fitted quantity. Eight metrics are computed per
+fold and classifier (Accuracy, Precision, Recall, Specificity, F1-score, ROC-AUC, Balanced
+Accuracy, MCC) and reported as mean $\pm$ standard deviation across the 25 folds. An
+explicit leakage audit and an independent reproducibility check (Chapter~6) compare and
+evaluate classifier performance and pipeline validity without selecting a single
+best-performing classifier. \textbf{Output:} the final per-classifier metric tables
+reported in Chapter~6.
+
+\chapter{Implementation}
+
+\section{Module 1}
+The eight modules described in Chapter~4 are implemented as follows.
+
+\textbf{Data Collection \& Preprocessing.} Fundus preprocessing produces a per-patient
+manifest of the four required views after applying the dataset-handling policy, yielding
+the frozen 97-patient cohort. Echo preprocessing builds the primary two-view patient
+universe and constructs the fixed $T_{\text{test}}$/$T_{\text{GENOT}}$ roster
+(26/104 patients, with $T_{\text{GENOT}}$ split into 40 Normal/64 Abnormal), fixed once
+across all outer folds.
+
+\textbf{Fundus and Echo Feature Extraction / Temporal-Graph-HIM Analysis.} The Fundus
+FFT+EMD pipeline and the Echo frame-feature/HVG/HIM pipeline are implemented as existing,
+unmodified project modules, reused as-is by the fusion stage's cost-matrix adapters.
+
+\textbf{Class-Conditional Multimodal Feature Fusion.} The GW solver
+(\texttt{src/fusion/gw/solver.py}) implements log-domain Sinkhorn iteration with an
+independently re-verified strict convergence check; the cost-matrix adapters
+(\texttt{src/fusion/gw/costs.py}) assemble $C_X$ and $C_Y$ from the existing Fundus EMD and
+Echo HIM primitives; the pseudo-target module
+(\texttt{src/fusion/gw/pseudo\_targets.py}) implements the barycentric projection; the
+class-conditional orchestrator (\texttt{src/fusion/gw/class\_conditional.py}) ties these
+together per class per fold and refuses to proceed if the strict convergence check fails;
+the Ridge-mapping module (\texttt{src/fusion/gw/ridge\_mapping.py}) implements the
+standardized multi-output Ridge regression with exact leave-one-out $\lambda$ selection;
+and the fusion module (\texttt{src/fusion/concat\_fusion.py}) implements the frozen,
+purely deterministic $12{+}62{+}62=136$ concatenation with no label-dependent logic.
+
+\textbf{Feature Optimization, Classifier Evaluation, and Performance Evaluation.} The
+evaluation adapter (\texttt{src/fusion/evaluation\_adapter.py}) is a thin, unmodified
+pass-through to the existing project evaluation pipeline
+(\texttt{configs/evaluation/fusion\_evaluation.yaml}, referencing
+\texttt{configs/optimization/anova\_fusion.yaml} for the frozen $k=68$ ANOVA
+configuration), so that the fused representation is evaluated through the identical
+StandardScaler/ANOVA/PCA/SMOTE/classifier code path already used and tested for the
+Fundus-only and Echo-only baselines. Each component is covered by a dedicated automated
+unit test suite, including tests for deterministic output, correct dimensionality,
+train-only fitting of every preprocessing step, rejection of invalid input, and an
+explicit structural check that no validation, $T_{\text{test}}$, or AIIMS patient
+identifier can be supplied to the translation/fusion code path.
+
+\chapter{Results and Discussion}
+Present the overall results of the proposed work with existing work and present
+research-based discussion.
+
+\section{Fundus Results}
+The Fundus baseline result for this project is the ORS-EMD nearest-representative
+evaluation (97 patients: 78 Normal, 19 Abnormal; identical 25-fold patient-level Repeated
+Stratified Cross-Validation protocol, 5 repeats, seed 42), which classifies each patient
+by nearest Earth Mover's Distance to a Normal vs.\ an Abnormal class representative on the
+12-D Baseline representation, with no ANOVA/PCA/SMOTE/classifier stage involved.
+Table~\ref{tab:orsemd} reports its mean $\pm$ standard deviation across all eight metrics.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lc}
+\toprule
+Metric & ORS-EMD (nearest representative) \\
+\midrule
+Accuracy          & $0.791\pm0.098$ \\
+Precision         & $0.541\pm0.276$ \\
+Recall            & $0.487\pm0.238$ \\
+Specificity       & $0.866\pm0.102$ \\
+F1                & $0.479\pm0.201$ \\
+ROC-AUC           & $0.716\pm0.132$ \\
+Balanced Accuracy & $0.676\pm0.133$ \\
+MCC               & $0.373\pm0.263$ \\
+\bottomrule
+\end{tabular}
+\caption{Fundus baseline (ORS-EMD nearest-representative classification, 12-D Baseline representation) 25-fold mean $\pm$ standard deviation results.}
+\label{tab:orsemd}
+\end{table}
+
+Comparable accuracy ($0.789$--$0.790$) was obtained when the identical ORS-EMD procedure
+was applied to the Hybrid and RGB Fundus representations instead of Baseline. This
+result comes from a dedicated module (\texttt{src/evaluation/ors\_emd.py}); its own
+documentation notes that it reads already-frozen, already-extracted features and touches
+nothing in the classifier training pipeline described below.
+
+\subsection*{Secondary comparison: classical classifier pipeline}
+For comparison, Table~\ref{tab:fundus} reports the same 25-fold evaluation using the
+standard StandardScaler/ANOVA/PCA/SMOTE/classifier pipeline (Decision Tree, Random Forest,
+SVM, KNN) on the same 12-D Baseline representation, described in Module 2.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Metric & Decision Tree & Random Forest & SVM & KNN \\
+\midrule
+Accuracy          & $0.530\pm0.125$ & $0.615\pm0.096$ & $0.618\pm0.126$ & $0.609\pm0.093$ \\
+Precision         & $0.204\pm0.100$ & $0.213\pm0.126$ & $0.129\pm0.130$ & $0.244\pm0.106$ \\
+Recall            & $0.490\pm0.271$ & $0.377\pm0.245$ & $0.230\pm0.266$ & $0.487\pm0.240$ \\
+Specificity       & $0.538\pm0.189$ & $0.672\pm0.125$ & $0.716\pm0.173$ & $0.639\pm0.105$ \\
+F1                & $0.279\pm0.129$ & $0.264\pm0.153$ & $0.157\pm0.158$ & $0.320\pm0.142$ \\
+ROC-AUC           & $0.526\pm0.153$ & $0.532\pm0.156$ & $0.525\pm0.160$ & $0.569\pm0.147$ \\
+Balanced Accuracy & $0.514\pm0.107$ & $0.524\pm0.114$ & $0.473\pm0.121$ & $0.563\pm0.126$ \\
+MCC               & $0.024\pm0.182$ & $0.039\pm0.202$ & $-0.057\pm0.204$ & $0.101\pm0.209$ \\
+\bottomrule
+\end{tabular}
+\caption{Fundus classical-classifier-pipeline (12-D Baseline representation) 25-fold mean $\pm$ standard deviation results.}
+\label{tab:fundus}
+\end{table}
+
+Within this secondary comparison, the highest observed Accuracy was obtained by SVM
+($0.618$); the highest observed Precision, F1, ROC-AUC, Balanced Accuracy, and MCC were
+obtained by KNN ($0.244$, $0.320$, $0.569$, $0.563$, and $0.101$ respectively); the
+highest observed Recall was obtained by Decision Tree ($0.490$); and the highest observed
+Specificity was obtained by SVM ($0.716$). No single classifier is identified as best
+overall.
+
+\paragraph{Supplementary Fundus ablation experiments.} Two alternative Fundus feature
+representations -- Hybrid (RGB-decomposed OD/OS channels added to the Baseline bands) and
+RGB -- were evaluated under the identical 25-fold protocol as supplementary ablation
+experiments on the classical classifier pipeline, not as the Fundus baseline. Within the
+KNN classifier specifically (the classifier these ablations targeted), the highest
+observed ROC-AUC across the three representations was $0.647$ (RGB) and the highest
+observed MCC was $0.207$ (RGB), compared to $0.569$ and $0.101$ for Baseline KNN; Hybrid
+KNN ROC-AUC/MCC ($0.635$/$0.206$) were close to RGB's. Project notes
+(\texttt{PROJECT\_STATE.md}) record a paired Wilcoxon test (RGB vs.\ Baseline, KNN,
+$n=25$ folds) supporting RGB's improvement over Baseline ($p=0.010$ for ROC-AUC) and
+record Hybrid as statistically indistinguishable from RGB on every KNN metric at lower
+computational cost; this is recorded there as a \emph{recommendation}, not as a numbered,
+frozen supervisor decision, and is reported here for completeness rather than as the
+adopted Fundus representation for this report's multimodal pipeline (Module 2/Section~6.3
+use the frozen Baseline representation).
+
+\section{Echo Results}
+The Echo baseline result for this project is the Decision Tree classifier (130-patient
+primary two-view cohort; patient-level Stratified Group 5-Fold Cross-Validation, single
+repeat, seed 42, 5 folds -- a different protocol from the Fundus/multimodal 25-fold
+evaluation), on the 62-D representation described in Module 4. Decision Tree is selected
+as the Echo baseline because, consistent with this report's own imbalance-aware
+interpretive stance (Section~6.4), it obtains the highest observed Balanced Accuracy and
+MCC of the four classifiers evaluated -- the two metrics most robust to the Echo cohort's
+class imbalance -- even though Random Forest obtains a marginally higher Accuracy, Recall,
+F1, and ROC-AUC. Table~\ref{tab:echobaseline} reports its mean $\pm$ standard deviation
+across all eight metrics.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lc}
+\toprule
+Metric & Decision Tree \\
+\midrule
+Accuracy          & $0.531\pm0.092$ \\
+Precision         & $0.646\pm0.107$ \\
+Recall            & $0.550\pm0.274$ \\
+Specificity       & $0.500\pm0.255$ \\
+F1                & $0.558\pm0.185$ \\
+ROC-AUC           & $0.514\pm0.090$ \\
+Balanced Accuracy & $0.525\pm0.061$ \\
+MCC               & $0.059\pm0.135$ \\
+\bottomrule
+\end{tabular}
+\caption{Echo baseline (Decision Tree, 62-D representation) 5-fold mean $\pm$ standard deviation results.}
+\label{tab:echobaseline}
+\end{table}
+
+\subsection*{Secondary comparison: all four classifiers}
+For comparison, Table~\ref{tab:echo} reports the same 5-fold evaluation for all four
+classifiers.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Metric & Decision Tree & Random Forest & SVM & KNN \\
+\midrule
+Accuracy          & $0.531\pm0.092$ & $0.538\pm0.112$ & $0.492\pm0.088$ & $0.508\pm0.088$ \\
+Precision         & $0.646\pm0.107$ & $0.628\pm0.097$ & $0.582\pm0.068$ & $0.599\pm0.064$ \\
+Recall            & $0.550\pm0.274$ & $0.600\pm0.144$ & $0.575\pm0.184$ & $0.588\pm0.130$ \\
+Specificity       & $0.500\pm0.255$ & $0.440\pm0.152$ & $0.360\pm0.182$ & $0.380\pm0.110$ \\
+F1                & $0.558\pm0.185$ & $0.610\pm0.116$ & $0.569\pm0.138$ & $0.591\pm0.094$ \\
+ROC-AUC           & $0.514\pm0.090$ & $0.526\pm0.120$ & $0.490\pm0.115$ & $0.511\pm0.080$ \\
+Balanced Accuracy & $0.525\pm0.061$ & $0.520\pm0.111$ & $0.468\pm0.078$ & $0.484\pm0.082$ \\
+MCC               & $0.059\pm0.135$ & $0.040\pm0.220$ & $-0.071\pm0.168$ & $-0.032\pm0.167$ \\
+\bottomrule
+\end{tabular}
+\caption{Echo-only (62-D representation) 5-fold mean $\pm$ standard deviation results, all classifiers.}
+\label{tab:echo}
+\end{table}
+
+Within this secondary comparison, the highest observed Accuracy, Recall, F1, ROC-AUC, and
+MCC were obtained by Random Forest ($0.538$, $0.600$, $0.610$, $0.526$, and $0.040$
+respectively); the highest observed Precision, Specificity, and Balanced Accuracy were
+obtained by Decision Tree ($0.646$, $0.500$, and $0.525$ respectively).
+
+\section{Multimodal Fusion Results}
+The finalized final multimodal fusion evaluation (Decision 022F; 97-patient Fundus
+cohort, fixed 104-patient Echo $T_{\text{GENOT}}$ target cohort; patient-level Repeated
+Stratified 5-Fold Cross-Validation, 5 repeats, seed 42, 25 outer folds) uses the 136-D
+fused representation described in Module 5. Table~\ref{tab:fusion} reports the mean
+$\pm$ standard deviation of all eight metrics for each of the four classifiers, on the
+136-D representation.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Metric & Decision Tree & Random Forest & SVM & KNN \\
+\midrule
+Accuracy          & $0.631\pm0.112$ & $0.656\pm0.112$ & $0.693\pm0.118$ & $0.627\pm0.088$ \\
+Precision         & $0.306\pm0.190$ & $0.315\pm0.134$ & $0.206\pm0.176$ & $0.256\pm0.112$ \\
+Recall            & $0.547\pm0.315$ & $0.587\pm0.299$ & $0.263\pm0.265$ & $0.503\pm0.264$ \\
+Specificity       & $0.653\pm0.175$ & $0.673\pm0.157$ & $0.798\pm0.172$ & $0.657\pm0.126$ \\
+F1                & $0.352\pm0.143$ & $0.390\pm0.155$ & $0.212\pm0.178$ & $0.331\pm0.144$ \\
+ROC-AUC           & $0.602\pm0.138$ & $0.601\pm0.148$ & $0.516\pm0.195$ & $0.569\pm0.152$ \\
+Balanced Accuracy & $0.600\pm0.127$ & $0.630\pm0.134$ & $0.531\pm0.109$ & $0.580\pm0.116$ \\
+MCC               & $0.182\pm0.215$ & $0.224\pm0.223$ & $0.056\pm0.195$ & $0.132\pm0.194$ \\
+\bottomrule
+\end{tabular}
+\caption{25-fold mean $\pm$ standard deviation results for the 136-D multimodal fused representation.}
+\label{tab:fusion}
+\end{table}
+
+Within this experiment, the highest observed Accuracy and Specificity were obtained by
+SVM ($0.693$ and $0.798$); the highest observed Precision, Recall, F1, Balanced Accuracy,
+and MCC were obtained by Random Forest ($0.315$, $0.587$, $0.390$, $0.630$, and $0.224$
+respectively); and the highest observed ROC-AUC was obtained by Decision Tree ($0.602$).
+No single classifier is identified as best overall.
+
+\paragraph{Pipeline validity: convergence, leakage, and reproducibility.} 25 of 25 outer
+folds completed, yielding 1{,}940 patient-level prediction records (4 classifiers
+$\times$ 485 total validation-slot patients across the 5 repeats). The class-conditional
+GW coupling converged, under an independently re-verified marginal-constraint check, in
+25 of 25 folds for both the Normal and Abnormal sub-problems; the maximum marginal error
+observed across all 25 folds was $1.25\times10^{-16}$, several orders of magnitude below
+the $10^{-6}$ tolerance. The ANOVA selector retained exactly $k=68$ features in all 25 of
+25 folds; the PCA reducer retained 1 component in 20 of the 25 folds and 2 components in
+the remaining 5 folds, under the fixed 95\% explained-variance threshold. In every fold,
+validation Fundus patients were verified absent from the GW/Ridge training inputs, the
+$T_{\text{test}}$ Echo subset never intersected $T_{\text{GENOT}}$, the AIIMS dataset was
+never referenced, validation labels were used only after prediction, and both
+class-conditional Echo estimates were generated for every validation patient with no
+true-label-based selection between them -- all applicable checks passed in all 25 folds.
+The complete pipeline was executed independently twice under the identical fixed seed
+(Decision 022E); the selected Ridge $\lambda$, ANOVA selected count, and PCA component
+count matched exactly across both runs, in all 25 folds. These checks establish
+\emph{implementation and pipeline validity} -- that the proposed methodology executes
+correctly, deterministically, and without data leakage on real data -- and are distinct
+from, and do not by themselves establish, \emph{clinical diagnostic effectiveness}.
+
+\section{Comparative Discussion}
+Table~\ref{tab:comparison} places the multimodal fusion results alongside the Fundus-only
+and Echo-only results, restricted to four representative metrics. The Fundus-only and
+multimodal results share the identical 25-fold, seed-42 protocol on the same 97-patient
+cohort. \textbf{The Echo-only result uses a different protocol (5-fold, no repeats, on a
+different 130-patient cohort) and is included only as descriptive reference, not as a
+directly controlled comparison.} No significance test is performed, since none is
+pre-specified in the project methodology, and no overall ranking of representations or
+classifiers is drawn from this table.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Metric & Decision Tree & Random Forest & SVM & KNN \\
+\midrule
+\multicolumn{5}{l}{\textit{Fundus-only (25-fold, seed 42, 97 patients)}} \\
+Accuracy          & $0.530\pm0.125$ & $0.615\pm0.096$ & $0.618\pm0.126$ & $0.609\pm0.093$ \\
+ROC-AUC           & $0.526\pm0.153$ & $0.532\pm0.156$ & $0.525\pm0.160$ & $0.569\pm0.147$ \\
+Balanced Accuracy & $0.514\pm0.107$ & $0.524\pm0.114$ & $0.473\pm0.121$ & $0.563\pm0.126$ \\
+MCC               & $0.024\pm0.182$ & $0.039\pm0.202$ & $-0.057\pm0.204$ & $0.101\pm0.209$ \\
+\midrule
+\multicolumn{5}{l}{\textit{Echo-only (5-fold, no repeat, 130 patients -- different protocol/cohort)}} \\
+Accuracy          & $0.531\pm0.092$ & $0.538\pm0.112$ & $0.492\pm0.088$ & $0.508\pm0.088$ \\
+ROC-AUC           & $0.514\pm0.090$ & $0.526\pm0.120$ & $0.490\pm0.115$ & $0.511\pm0.080$ \\
+Balanced Accuracy & $0.525\pm0.061$ & $0.520\pm0.111$ & $0.468\pm0.078$ & $0.484\pm0.082$ \\
+MCC               & $0.059\pm0.135$ & $0.040\pm0.220$ & $-0.071\pm0.168$ & $-0.032\pm0.167$ \\
+\midrule
+\multicolumn{5}{l}{\textit{Multimodal fusion (25-fold, seed 42, 97 patients, 136-D)}} \\
+Accuracy          & $0.631\pm0.112$ & $0.656\pm0.112$ & $0.693\pm0.118$ & $0.627\pm0.088$ \\
+ROC-AUC           & $0.602\pm0.138$ & $0.601\pm0.148$ & $0.516\pm0.195$ & $0.569\pm0.152$ \\
+Balanced Accuracy & $0.600\pm0.127$ & $0.630\pm0.134$ & $0.531\pm0.109$ & $0.580\pm0.116$ \\
+MCC               & $0.182\pm0.215$ & $0.224\pm0.223$ & $0.056\pm0.195$ & $0.132\pm0.194$ \\
+\bottomrule
+\end{tabular}
+\caption{Descriptive comparison of Fundus-only, Echo-only, and multimodal fusion results. Protocols differ between the Echo-only block and the other two blocks; no controlled comparison or ranking is implied.}
+\label{tab:comparison}
+\end{table}
+
+The four classifiers evaluated on the 136-D multimodal fused representation show distinct
+precision, recall, and specificity trade-offs: SVM shows a comparatively higher Accuracy
+and Specificity alongside a comparatively lower Recall, F1, and ROC-AUC, while Decision
+Tree and Random Forest show a comparatively higher Recall and F1; KNN falls between these
+on most metrics. This pattern is consistent with a classifier that, under class imbalance,
+is more conservative in predicting the minority (Abnormal) class: high specificity paired
+with low recall corresponds to more correctly identified Normal cases at the cost of more
+missed Abnormal cases. The Fundus cohort used throughout this evaluation is both small
+(97 patients) and imbalanced (78 Normal, 19 Abnormal, approximately 4:1). Under such
+imbalance, Accuracy alone can be misleading, since a classifier biased toward the majority
+class can achieve a superficially high accuracy without meaningful discriminative
+capability; Balanced Accuracy and MCC, both explicitly robust to class imbalance, are
+therefore weighted at least as heavily as Accuracy when interpreting these results, and
+both remain close to or only moderately above the chance level across all four classifiers
+and all three representations in Table~\ref{tab:comparison}, indicating limited
+imbalance-robust discriminative performance across representations at this cohort size.
+The successful convergence of the class-conditional Gromov-Wasserstein translation in all
+25 outer folds, at marginal errors several orders of magnitude below the pre-specified
+tolerance, demonstrates that the proposed distribution-level translation is numerically
+stable on real Fundus and Echo feature geometries, not only on synthetic data; together
+with the leakage audit passing in all 25 folds and the pipeline's exact reproducibility
+across independent runs, this establishes that the multimodal pipeline executes correctly,
+deterministically, and without data leakage end to end. These findings should be read as
+evidence of \emph{methodological feasibility} rather than of \emph{clinical validity}: they
+demonstrate that an unpaired, class-conditional, distribution-level multimodal translation
+and fusion pipeline can be implemented, executed without leakage, and used to train and
+evaluate classical classifiers on the resulting representation, without demonstrating a
+clinically meaningful diagnostic improvement or a statistically established advantage over
+either unimodal baseline, since no significance test is pre-specified in the project
+methodology and the Echo-only comparison uses a different evaluation protocol.
+
+
+%\chapter{Reference}
+\begin{thebibliography}{99}
+\bibitem{klein_genot} D. Klein, T. Uscidda, F. Theis, and M. Cuturi, ``GENOT: Entropic (Gromov) Wasserstein Flow Matching with Applications to Single-Cell Genomics,'' \textit{Advances in Neural Information Processing Systems 37 (NeurIPS)}, 2024. Available: \url{https://proceedings.neurips.cc/paper_files/paper/2024/hash/bc46e29f91e676747c584ca181cb0ea1-Abstract-Conference.html} (arXiv: \url{https://arxiv.org/abs/2310.09254}).
+\bibitem{sebbouh_cost} O. Sebbouh, M. Cuturi, and G. Peyr\'e, ``Structured Transforms Across Spaces with Cost-Regularized Optimal Transport,'' \textit{International Conference on Artificial Intelligence and Statistics (AISTATS)}, 2024. Available: \url{https://arxiv.org/abs/2311.05788}.
+\bibitem{perrot_mapping} M. Perrot, N. Courty, R. Flamary, and A. Habrard, ``Mapping Estimation for Discrete Optimal Transport,'' \textit{Advances in Neural Information Processing Systems 29 (NIPS)}, pp.~4197--4205, 2016. Available: \url{https://papers.nips.cc/paper/6312-mapping-estimation-for-discrete-optimal-transport}.
+\bibitem{jurman_him} G. Jurman, R. Visintainer, M. Filosi, S. Riccadonna, and C. Furlanello, ``The HIM Glocal Metric and Kernel for Network Comparison and Classification,'' \textit{Proc. IEEE International Conference on Data Science and Advanced Analytics (DSAA)}, 2015. Available: \url{https://ieeexplore.ieee.org/abstract/document/7344816} (arXiv: \url{https://arxiv.org/abs/1201.2931}).
+\bibitem{ipsen_mikhailov} M. Ipsen and A. S. Mikhailov, ``Evolutionary Reconstruction of Networks,'' \textit{Physical Review E}, vol.~66, no.~4, 046109, 2002. DOI: \url{https://doi.org/10.1103/PhysRevE.66.046109} (erratum: \textit{Phys. Rev. E} 67, 039901, 2003). Available: \url{https://arxiv.org/abs/nlin/0111023}.
+\bibitem{chavan_hvg} N. Chavan, P. Ranjan, K. D. Shrivastav, and R. Janardhanan, ``EMD and Horizontal Visibility Graph Based Disease Tagging for Covid-Positive Chest Radiographs,'' in S. Adibi et al. (eds.), \textit{The Science behind the COVID Pandemic and Healthcare Technology Solutions}, Springer Series on Bio- and Neurosystems, vol.~15, pp.~273--303, Springer, Cham, 2022. DOI: \url{https://doi.org/10.1007/978-3-031-10031-4_14}.
+\end{thebibliography}
+
+\end{document}
