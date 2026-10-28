@@ -1,0 +1,7 @@
+[fundus_logpolar_prep] Patient universe: 97 (78 Normal, 19 Abnormal)
+[fundus_logpolar_prep]   ... 20/97 patients processed
+[fundus_logpolar_prep]   ... 40/97 patients processed
+[fundus_logpolar_prep]   ... 60/97 patients processed
+[fundus_logpolar_prep]   ... 80/97 patients processed
+[fundus_logpolar_prep] Cached -> C:\Users\VIDYALAKASHMI\OneDrive\Desktop\FYP\cvd-multimodal-detection\outputs\fundus_logpolar_cache\logpolar_histograms.pkl
+[fundus_logpolar_prep] === Log-polar FFT+EMD preprocessing complete ===

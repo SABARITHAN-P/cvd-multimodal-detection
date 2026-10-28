@@ -1,0 +1,56 @@
+2026-10-06 16:53:00 - [dim2d3d_binomial_fusion] - INFO - === 2D-Fundus / 3D-Echo Binomial-Projection Fusion: building fixed Echo roster tensors ===
+2026-10-06 16:55:47 - [dim2d3d_binomial_fusion] - INFO - Echo roster tensors ready: 40 Normal, 64 Abnormal.
+2026-10-06 16:55:47 - [dim2d3d_binomial_fusion] - INFO - Classifiers: ['decision_tree_d3', 'decision_tree_d5', 'random_forest', 'svm_rbf_c1', 'svm_rbf_c10', 'svm_linear_c1', 'knn_k3', 'knn_k5', 'logistic_regression', 'lda', 'qda', 'gaussian_nb', 'gradient_boosting', 'adaboost', 'ann_small', 'ann_medium', 'balanced_random_forest', 'rusboost', 'easy_ensemble', 'torch_mlp', 'torch_cnn1d']
+2026-10-06 16:55:47 - [dim2d3d_binomial_fusion] - INFO - === repeat=0 fold=0 ===
+2026-10-06 16:56:00 - [dim2d3d_binomial_fusion] - INFO - === repeat=0 fold=1 ===
+2026-10-06 16:56:06 - [dim2d3d_binomial_fusion] - WARNING - repeat=0 fold=1 classifier=rusboost: fit/predict failed (ValueError: BaseClassifier in AdaBoostClassifier ensemble is worse than random, ensemble can not be fit.); skipping this (fold, classifier).
+2026-10-06 16:56:09 - [dim2d3d_binomial_fusion] - INFO - === repeat=0 fold=2 ===
+2026-10-06 16:56:18 - [dim2d3d_binomial_fusion] - INFO - === repeat=0 fold=3 ===
+2026-10-06 16:56:27 - [dim2d3d_binomial_fusion] - INFO - === repeat=0 fold=4 ===
+2026-10-06 16:56:36 - [dim2d3d_binomial_fusion] - INFO - === repeat=1 fold=0 ===
+2026-10-06 16:56:45 - [dim2d3d_binomial_fusion] - INFO - === repeat=1 fold=1 ===
+2026-10-06 16:56:52 - [dim2d3d_binomial_fusion] - INFO - === repeat=1 fold=2 ===
+2026-10-06 16:56:59 - [dim2d3d_binomial_fusion] - INFO - === repeat=1 fold=3 ===
+2026-10-06 16:57:08 - [dim2d3d_binomial_fusion] - INFO - === repeat=1 fold=4 ===
+2026-10-06 16:57:16 - [dim2d3d_binomial_fusion] - INFO - === repeat=2 fold=0 ===
+2026-10-06 16:57:25 - [dim2d3d_binomial_fusion] - INFO - === repeat=2 fold=1 ===
+2026-10-06 16:57:33 - [dim2d3d_binomial_fusion] - INFO - === repeat=2 fold=2 ===
+2026-10-06 16:57:41 - [dim2d3d_binomial_fusion] - INFO - === repeat=2 fold=3 ===
+2026-10-06 16:57:48 - [dim2d3d_binomial_fusion] - INFO - === repeat=2 fold=4 ===
+2026-10-06 16:57:57 - [dim2d3d_binomial_fusion] - INFO - === repeat=3 fold=0 ===
+2026-10-06 16:58:05 - [dim2d3d_binomial_fusion] - INFO - === repeat=3 fold=1 ===
+2026-10-06 16:58:13 - [dim2d3d_binomial_fusion] - INFO - === repeat=3 fold=2 ===
+2026-10-06 16:58:18 - [dim2d3d_binomial_fusion] - WARNING - repeat=3 fold=2 classifier=rusboost: fit/predict failed (ValueError: BaseClassifier in AdaBoostClassifier ensemble is worse than random, ensemble can not be fit.); skipping this (fold, classifier).
+2026-10-06 16:58:20 - [dim2d3d_binomial_fusion] - INFO - === repeat=3 fold=3 ===
+2026-10-06 16:58:26 - [dim2d3d_binomial_fusion] - WARNING - repeat=3 fold=3 classifier=rusboost: fit/predict failed (ValueError: BaseClassifier in AdaBoostClassifier ensemble is worse than random, ensemble can not be fit.); skipping this (fold, classifier).
+2026-10-06 16:58:28 - [dim2d3d_binomial_fusion] - INFO - === repeat=3 fold=4 ===
+2026-10-06 16:58:35 - [dim2d3d_binomial_fusion] - INFO - === repeat=4 fold=0 ===
+2026-10-06 16:58:43 - [dim2d3d_binomial_fusion] - INFO - === repeat=4 fold=1 ===
+2026-10-06 16:58:51 - [dim2d3d_binomial_fusion] - INFO - === repeat=4 fold=2 ===
+2026-10-06 16:58:58 - [dim2d3d_binomial_fusion] - INFO - === repeat=4 fold=3 ===
+2026-10-06 16:59:04 - [dim2d3d_binomial_fusion] - WARNING - repeat=4 fold=3 classifier=rusboost: fit/predict failed (ValueError: BaseClassifier in AdaBoostClassifier ensemble is worse than random, ensemble can not be fit.); skipping this (fold, classifier).
+2026-10-06 16:59:06 - [dim2d3d_binomial_fusion] - INFO - === repeat=4 fold=4 ===
+2026-10-06 16:59:14 - [dim2d3d_binomial_fusion] - INFO - 
+            classifier  n_folds  accuracy_mean  accuracy_std  roc_auc_mean  mcc_mean  recall_mean  specificity_mean  non_degenerate
+                   lda       25       0.808105      0.072512      0.598792  0.234555     0.223333          0.950833           False
+         random_forest       25       0.806000      0.057442      0.589042  0.152414     0.123333          0.971333           False
+      decision_tree_d3       25       0.805789      0.066773      0.572521  0.195875     0.193333          0.953500           False
+            ann_medium       25       0.804211      0.019926      0.350542  0.000000     0.000000          1.000000           False
+                   qda       25       0.804211      0.019926      0.631458  0.000000     0.000000          1.000000           False
+         svm_linear_c1       25       0.804211      0.019926      0.519750  0.000000     0.000000          1.000000           False
+   logistic_regression       25       0.804211      0.019926      0.631458  0.000000     0.000000          1.000000           False
+           svm_rbf_c10       25       0.803895      0.059016      0.549917  0.147545     0.123333          0.968667           False
+            svm_rbf_c1       25       0.793684      0.054828      0.553458  0.036360     0.050000          0.973833           False
+                knn_k3       25       0.789789      0.072704      0.547625  0.165642     0.170000          0.940833           False
+                knn_k5       25       0.785579      0.061374      0.533667  0.074209     0.096667          0.953500           False
+      decision_tree_d5       25       0.785263      0.084791      0.550792  0.163407     0.203333          0.925167           False
+             torch_mlp       25       0.780211      0.122505      0.386208  0.000000     0.040000          0.960000           False
+              adaboost       25       0.767053      0.076859      0.558646  0.093063     0.143333          0.918000           False
+           gaussian_nb       25       0.762632      0.102733      0.567417  0.185311     0.280000          0.879000           False
+           torch_cnn1d       25       0.757053      0.167236      0.390125  0.000000     0.080000          0.920000           False
+     gradient_boosting       25       0.735895      0.082587      0.559354  0.092910     0.220000          0.861833           False
+              rusboost       21       0.652632      0.132465      0.527877  0.092924     0.365079          0.723214            True
+balanced_random_forest       25       0.611053      0.135601      0.569708  0.068394     0.430000          0.654500            True
+         easy_ensemble       25       0.488737      0.152786      0.556125 -0.014703     0.496667          0.488500            True
+             ann_small       25       0.195789      0.019926      0.360292  0.000000     1.000000          0.000000           False
+2026-10-06 16:59:14 - [dim2d3d_binomial_fusion] - INFO - Summary written to C:\Users\VIDYALAKASHMI\OneDrive\Desktop\FYP\cvd-multimodal-detection\outputs\evaluation\dim2d3d_binomial_fusion\summary_metrics.csv

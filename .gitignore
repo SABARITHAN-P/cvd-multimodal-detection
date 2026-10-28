@@ -105,3 +105,8 @@ outputs/models/*
 # run_fundus_*_ablation) are not.
 outputs/evaluation/*/plots/
 outputs/evaluation/fundus_ors_emd/*/plots/
+
+# ==============================================================================
+# Submission bundle (panel-ready copy of code + data for the three experiments)
+# ==============================================================================
+source code/
