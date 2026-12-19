@@ -1,0 +1,55 @@
+echo r0 f0
+echo r0 f1
+echo r0 f2
+echo r0 f3
+echo r0 f4
+echo r1 f0
+echo r1 f1
+echo r1 f2
+echo r1 f3
+echo r1 f4
+echo r2 f0
+echo r2 f1
+echo r2 f2
+echo r2 f3
+echo r2 f4
+echo r3 f0
+echo r3 f1
+echo r3 f2
+echo r3 f3
+echo r3 f4
+echo r4 f0
+echo r4 f1
+echo r4 f2
+echo r4 f3
+echo r4 f4
+fundus r0 f0
+fundus r0 f1
+fundus r0 f2
+fundus r0 f3
+fundus r0 f4
+fundus r1 f0
+fundus r1 f1
+fundus r1 f2
+fundus r1 f3
+fundus r1 f4
+fundus r2 f0
+fundus r2 f1
+fundus r2 f2
+fundus r2 f3
+fundus r2 f4
+fundus r3 f0
+fundus r3 f1
+fundus r3 f2
+fundus r3 f3
+fundus r3 f4
+fundus r4 f0
+fundus r4 f1
+fundus r4 f2
+fundus r4 f3
+fundus r4 f4
+        classifier  n_folds  accuracy_mean  accuracy_std  recall_mean  specificity_mean  balanced_accuracy_mean  roc_auc_mean  mcc_mean  non_degenerate
+         echo_only       25       0.658952      0.104437     0.846410          0.360000                0.603205      0.690385  0.245685            True
+       fundus_only       25       0.783263      0.099682     0.463333          0.860667                0.662000      0.697042  0.349477            True
+   poe_matched_SIM       25       0.579368      0.079249     0.710000          0.545833                0.627917      0.733667  0.210985            True
+poe_random_CONTROL       25       0.464105      0.107068     0.636667          0.420833                0.528750      0.596125  0.051138            True

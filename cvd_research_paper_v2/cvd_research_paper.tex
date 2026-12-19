@@ -1,0 +1,387 @@
+﻿% Conference-style manuscript. Layout follows the IEEE conference template (IEEEtran conference class).
+% ALL content comes from the project's Phase I report (BATCH_16_REPORT.pdf) and its reference list.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{textcomp}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{Cardiovascular Disease Identification Using Multimodal Echocardiogram and Fundus Images}
+
+\author{
+\IEEEauthorblockN{Sabarithan P}
+\IEEEauthorblockA{\textit{Dept.\ of Computer Science and Engineering} \\
+\textit{Sri Sivasubramaniya Nadar College of Engineering}\\
+Chennai, India}
+\and
+\IEEEauthorblockN{Nithiskumar J}
+\IEEEauthorblockA{\textit{Dept.\ of Computer Science and Engineering} \\
+\textit{Sri Sivasubramaniya Nadar College of Engineering}\\
+Chennai, India}
+\and
+\IEEEauthorblockN{Piranow C}
+\IEEEauthorblockA{\textit{Dept.\ of Computer Science and Engineering} \\
+\textit{Sri Sivasubramaniya Nadar College of Engineering}\\
+Chennai, India}
+\and
+\IEEEauthorblockN{P. Mirunalini}
+\IEEEauthorblockA{\textit{Dept.\ of Computer Science and Engineering} \\
+\textit{Sri Sivasubramaniya Nadar College of Engineering}\\
+Chennai, India \\
+miruna@ssn.edu.in}
+}
+
+\maketitle
+
+\begin{abstract}
+Cardiovascular disease (CVD) is a leading cause of death worldwide, and early screening benefits from imaging that shows both microvascular and cardiac changes. Retinal fundus photographs show the small vessels of the eye and echocardiograms show the structure and motion of the heart, yet most studies use a single modality, and datasets that hold both scans for the same patient are rare. This paper presents an interpretable, handcrafted framework that scores each modality independently, so that no patient pairing is assumed and no missing-modality features are imputed. For fundus images, the 2D Fast Fourier Transform (FFT) and the Earth Mover's Distance (EMD) to normal and abnormal reference patients give a 108-dimensional vector. For echocardiograms, first-order and GLCM texture features of each frame form temporal signals that are converted to Horizontal Visibility Graphs (HVG) and compared with a healthy reference graph by the Hamming--Ipsen--Mikhailov (HIM) distance, giving a 62-dimensional vector. Within each modality, unbalanced entropic Optimal Transport (OT) gives the cost of matching a patient to the normal and to the abnormal reference group, and the difference of the two costs is one signed value; the modality values are added and thresholded by Gaussian Naive Bayes. On a private fundus cohort of 97 patients (19 abnormal) and the HMC-QU echocardiogram cohort of 130 patients (80 abnormal), evaluated at patient level, the OT scoring reaches an accuracy of 0.804, a specificity of 0.925 and a ROC-AUC of 0.644, while the unimodal fundus and echo references reach ROC-AUCs of 0.754 and 0.629. The recall of the OT scoring is low (0.300), its accuracy equals that of always predicting the majority class, and because the two cohorts share no patients, the evaluated fusion reduces to the fundus value; the echo branch is assessed only through its own unimodal experiment and OT diagnostics. The work is a feasibility study of unpaired decision-level fusion, not a clinical tool.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Cardiovascular disease, retinal fundus, echocardiography, multimodal fusion, unpaired data, optimal transport, Earth Mover's Distance, horizontal visibility graph, Hamming--Ipsen--Mikhailov distance.
+\end{IEEEkeywords}
+% =====================================================================
+\section{Introduction}
+Cardiovascular disease (CVD) is still a main cause of early death and long-term disability worldwide and places heavy pressure on health systems~\cite{roth2025}. Early identification of cardiac risk lets treatment start sooner and improves outcomes, which is why computer-aided tools are increasingly used to screen large groups of patients.
+
+Building such a screening tool out of two imaging modalities means first turning each one into something a machine can compare and combine. Each modality has to be reduced to a handful of measurable, interpretable quantities, and these quantities then have to be combined in a way that still makes mathematical sense, even though the two modalities, fundus photography and echocardiography, are never recorded on the same patient here. This paper builds such a pipeline around two engineering tools. Optimal Transport (OT) gives a principled cost for comparing one patient's feature vector with a reference population of the same modality, without requiring a matched patient in the other modality. The Hamming--Ipsen--Mikhailov (HIM) distance quantifies how far an echocardiogram's frame-by-frame signal pattern, represented as a Horizontal Visibility Graph (HVG), departs from a healthy reference pattern. An analogous measurable distance, the Earth Mover's Distance (EMD) on Fast Fourier Transform (FFT) spectra, plays the same role for fundus images. Before setting out why this particular combination of tools is needed, it is worth stating concretely what each modality misses when analysed alone.
+
+No single imaging or signal modality sees the whole cardiovascular system, and what each one misses when used alone can be stated concretely. Electrocardiography is cheap and widely available, but its classical voltage criteria for left ventricular hypertrophy (LVH), a structural marker that echocardiography reads directly from chamber and wall dimensions, detect only a minority of echocardiographically confirmed cases. In a cohort with severe aortic stenosis, individual ECG criteria reached sensitivities of roughly 9--34\%, with specificity averaging 78--100\%, against echo-defined LVH, and the criterion with the highest sensitivity (Cornell voltage, 34\%) had the lowest specificity (78\%)~\cite{budkiewicz2021}. The electrical signal therefore misses much of what the structural signal of echocardiography shows directly.
+
+The same incompleteness holds for the two modalities studied here. Retinal fundus photography reads the small vessels of the eye as a proxy for systemic vascular health~\cite{poplin2018}, but deep models trained on fundus images alone reached only moderate discrimination for major adverse cardiac events (ROC-AUC around 0.70~\cite{poplin2018}), and a 2024 scoping review of 24 studies found that external validation was rare (21\%) and that only nine studies incorporated clinical risk factors, three of which reported improved discrimination~\cite{li2024}. Echocardiogram-based deep networks perform strongly on specific structural and functional tasks such as ejection fraction estimation~\cite{ghorbani2020,ouyang2020}, but, like deep networks generally, they depend on large annotated datasets and heavy computation~\cite{esteva2019,topol2019}, and an echocardiogram says nothing directly about the microvascular state that a fundus photograph shows. Taken together, each modality is informative about one part of cardiovascular health and silent, or only weakly informative, about a part that the other modality can see.
+
+The same reasoning has led several groups to combine two modalities, and what they report gaining is concrete. Goto et al.\ built separate ECG and echocardiogram classifiers for cardiac amyloidosis because the definitive tests (tissue biopsy, radionuclide scintigraphy) are too costly and invasive for population screening, while ECG and echo alone are accessible but not specific. Running the ECG model first and the echo model only on the patients it flagged raised the positive predictive value at one site from 22.9\% (echo alone) to 58.3\%~\cite{goto2021}. Torres Soto et al.\ built a joint ECG--echocardiogram model because neither signal alone reliably separated hypertrophic cardiomyopathy from hypertensive LVH, and the fused model reached an F1-score of 0.71 for hypertrophic cardiomyopathy, above the 0.63 of the best single-modality model~\cite{torres2022}. Puyol-Ant\'on et al.\ combined echocardiography with cardiac MRI to predict response to cardiac resynchronisation therapy, because echocardiography alone is limited by operator dependence and a narrow field of view~\cite{puyol2022}. Closest to our own modality pair, Muthukumar et al.\ combined ECG with fundus images on the reasoning that the retina reflects systemic vascular health while the ECG carries the heart's own electrical signal, and reported about 84\% accuracy~\cite{muthukumar2025}. In each case the combined model recovers information that one modality alone lacks. But every one of these studies, including the ECG--fundus pairing closest to ours, was built and evaluated on a cohort in which each patient contributes both modalities.
+
+That requirement is exactly what fails for fundus photography and echocardiography. To our knowledge, no public cohort pairs the two examinations for the same patients, and the datasets used here come from different patients, with no subject in both. Feature-level fusion, as in Torres Soto et al.\ and Puyol-Ant\'on et al., needs a paired feature vector $(\mathbf{x}_{\text{fundus}},\mathbf{x}_{\text{echo}})$ for the same patient to learn a joint representation; decision-level fusion, as in Goto et al., needs a prediction from each modality's own classifier for that same patient. Neither is available here. A fundus feature vector has no echo vector to be concatenated with, and no patient has an echo-model prediction to combine with their fundus-model prediction, because they were never scanned on that modality. Estimating the missing modality's features from the one that is available is not a sound alternative either, because such an estimate is not a measurement and its error would enter the diagnosis unchecked.
+
+Optimal Transport removes the need for pairing by changing the question that is asked. Instead of asking which echo patient a given fundus patient corresponds to, a question with no answer when the two cohorts share no subject, OT asks how much it costs to reshape the feature position of a single patient, within that patient's own modality, into the normal reference population of that modality, and into its abnormal reference population. This cost is a property of one patient and of one modality's own reference groups. It never requires, and never constructs, a link between that patient and any patient of the other modality. Each modality is therefore scored entirely on its own terms, and only the resulting two numbers, never the two feature vectors and never a cross-modality mapping, are combined by simple addition at the decision level. Section~IV sets out this reasoning as the specific mathematical question OT answers here, and Section~IV-F identifies where in the pipeline that computation happens.
+
+This paper therefore asks whether two modalities from unpaired cohorts can be combined at the \emph{decision level} using only quantities actually observed in each modality, and never a quantity estimated for a modality that was not scanned. The contributions, and equally the limits, are:
+\begin{enumerate}
+\item A handcrafted, interpretable pipeline whose per-modality descriptors are measurable distances: FFT with EMD for fundus images, and HVG with HIM distance for echocardiogram videos.
+\item A per-modality unbalanced entropic OT scoring scheme that compares a patient with the normal and abnormal reference groups of the \emph{same} modality, yields one signed value per modality, and fuses modalities by addition without pairing or imputation -- unlike the ECG-echo, echo-MRI and ECG-fundus fusion work surveyed above~\cite{goto2021,torres2022,puyol2022,muthukumar2025}, all of which assume a shared patient across modalities.
+\item A patient-level, leakage-controlled evaluation (25 outer folds for fundus and multimodal, 5 folds for echo) with unimodal baselines, an OT confidence check and an explicit comparison against the majority-class baseline, together with a disclosure of how the reported configurations were selected.
+\end{enumerate}
+The remainder of the paper is organised as follows. Section~II reviews related work, Section~III describes the datasets, hyperparameters and evaluation criteria, Section~IV details the architecture, including the mathematical case for Optimal Transport, Section~V presents the results, Section~VI discusses limitations, impact and future work, and Section~VII concludes.
+
+% =====================================================================
+\section{Related Work}
+\subsection{Retinal fundus-based methods}
+Convolutional neural networks are the main tool for estimating cardiovascular risk from retinal photographs. Poplin et al.\ trained an Inception-v3 network on a large multi-centre cohort to predict cardiovascular risk factors and events, and attention maps concentrated on the retinal vessels~\cite{poplin2018}. A scoping review by Li et al.\ of 24 studies found that external validation was rare (21\%) and that only nine studies incorporated clinical risk factors, three of which reported improved discrimination~\cite{li2024}. Lee et al.\ combined fundus image features with traditional risk factors in a multimodal deep network for cardiovascular risk prediction, using fundus images and clinical data but no cardiac imaging modality~\cite{lee2023}.
+
+\subsection{Echocardiogram-based methods}
+Ghorbani et al.\ presented EchoNet, a deep CNN for several echocardiogram interpretation tasks~\cite{ghorbani2020}. Ouyang et al.\ combined DeepLabV3 segmentation with spatiotemporal 3D CNNs for beat-to-beat estimation of ejection fraction and classification of heart failure with reduced ejection fraction~\cite{ouyang2020}. Both studies use echocardiographic data alone and rely on deep networks that need large annotated video collections.
+
+\subsection{Multimodal approaches}
+Multimodal work on CVD mostly pairs echocardiography with ECG or cardiac MRI, not with fundus images. Goto et al.\ combined an ECG CNN with an echocardiography CNN for cardiac amyloidosis~\cite{goto2021}; Puyol-Ant\'on et al.\ combined echocardiography and cardiac MRI for resynchronisation-therapy selection~\cite{puyol2022}; and Torres Soto et al.\ fused ECG and echocardiogram networks for left ventricular hypertrophy~\cite{torres2022}. Closest to our work, Muthukumar et al.\ combined ECG and fundus images, with FFT- and EMD-based features and a neural network classifier, and reported about 84\% accuracy; every patient contributed both signals~\cite{muthukumar2025}. Table~\ref{tab:related} summarises the challenges, existing approaches, their limits, and the response of this work.
+
+\begin{table*}[!t]
+\caption{Challenges, existing approaches, limitations and the response of the proposed framework.}
+\label{tab:related}
+\centering
+\small
+\begin{tabular}{@{}p{3.0cm}p{4.6cm}p{4.4cm}p{4.6cm}@{}}
+\toprule
+Challenge & Existing approach & Limitation & Proposed response \\
+\midrule
+Single-modality analysis & CNN risk prediction from fundus~\cite{poplin2018}, multi-task echo interpretation~\cite{ghorbani2020}, scoping review~\cite{li2024} & Complementary information between modalities is not used & Score each modality independently, combine decisions \\
+Large data needs, low interpretability & Deep CNN feature extraction~\cite{li2024,esteva2019,topol2019} & Needs large labelled sets; opaque & Handcrafted FFT/EMD and HVG/HIM features \\
+Few fundus--echo studies & Fundus with clinical data~\cite{lee2023}; ECG with fundus~\cite{muthukumar2025} & No fundus--echo combination found in the literature reviewed here & Integrate both within one framework \\
+Temporal echo features & 3D CNN and segmentation~\cite{ouyang2020} & Computationally intensive; handcrafted temporal models rare & HVG construction and HIM distance \\
+Unpaired cohorts & Fusion that assumes each patient has both modalities~\cite{goto2021,torres2022,puyol2022,muthukumar2025} & Not applicable when the cohorts share no patient & Per-modality OT scoring, fusion at decision level \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Research gap}
+Four gaps follow from the literature reviewed here. (1) Fundus images and echocardiograms are analysed separately or combined with clinical data, so the joint contribution of retinal vascular and cardiac information is poorly understood. (2) There is little evidence on whether explicit frequency-domain, texture and temporal descriptors support useful CVD prediction when large annotated datasets are unavailable. (3) The ability of graph representations of temporal changes in handcrafted echocardiogram features to separate normal from abnormal patterns is insufficiently explored. (4) The absence of patient correspondence between available fundus and echocardiogram datasets leaves open how modality-specific scores can be combined and evaluated without estimating missing features or treating different individuals as one patient.
+
+% =====================================================================
+\section{Experiment Specifications}
+\subsection{Datasets}
+Two unpaired cohorts are used (Table~\ref{tab:data}); no subject appears in both.
+
+\begin{table*}[!t]
+\caption{Dataset summary.}
+\label{tab:data}
+\centering
+\small
+\begin{tabular}{@{}p{3.2cm}cccp{7cm}p{2.5cm}@{}}
+\toprule
+Cohort & Patients & Normal & Abnormal & Required inputs & Source \\
+\midrule
+Fundus & 97 & 78 & 19 & 4 views per patient: OD, OS, DG, SG & Private (AIIMS) \\
+Echo & 130 & 50 & 80 & A4C and A2C view sequences & HMC-QU~\cite{degerli2021} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Fundus.} A private retinal fundus dataset from AIIMS, collected directly by the project team. A subject is eligible only if all four standard views are present: right eye (OD), left eye (OS), disc-centred green (DG) and macula-centred green (SG). This gives a frozen cohort of 97 patients (78 normal, 19 abnormal) with verified labels. \textbf{Echo.} The HMC-QU benchmark~\cite{degerli2021}, obtained from its Kaggle release and restricted to patients with both apical four-chamber (A4C) and apical two-chamber (A2C) views, complete sequences and no disqualifying quality flag: 130 patients (50 normal, 80 abnormal). The patient label follows the HMC-QU annotation of the A4C video. Patients with myocardial infarction are labelled abnormal and the remaining patients normal. For the OT confidence check, a fixed 104-patient subset of this cohort (40 normal, 64 abnormal) supplies the normal-echo and abnormal-echo reference groups.
+
+\subsection{Hyperparameters}
+Table~\ref{tab:hyper} lists the fixed numerical parameters of the pipeline. Reference groups, representative patients and classifier parameters are always fitted on training-fold patients only. The OT parameter $\lambda_m$ was set by a preliminary sweep on training-fold data, described in Section~IV.
+
+\begin{table}[!t]
+\caption{Hyperparameters used throughout the pipeline.}
+\label{tab:hyper}
+\centering
+\small
+\begin{tabular}{@{}p{2.1cm}p{2.0cm}p{3.3cm}@{}}
+\toprule
+Stage & Parameter & Value \\
+\midrule
+Fundus preproc. & Crop, resize & Circular FOV crop, $512\times512$ \\
+Fundus preproc. & Median filter & $3\times3$ \\
+Fundus preproc. & CLAHE & clip limit 2.0, tile grid $8\times8$ \\
+Fundus features & Frequency bands ($r$) & Low $[0,0.15)$, 20 bins; Mid $[0.15,0.50)$, 30 bins; High $[0.50,1.00]$, 30 bins \\
+Fundus features & Composite weight $\alpha$ & 0.5 \\
+Echo features & Frames per video & $\min(24,F)$, uniformly sampled \\
+Echo features & First-order stats. & 7 statistics, 64-bin histogram, intensity range $[0,1]$ \\
+Echo features & GLCM & distances $\{1,2\}$ px, angles $\{0^\circ,90^\circ\}$, 6 properties, 64 gray levels \\
+Echo features & HVG resample length & 50 points \\
+Echo features & HIM weight $\xi$; kernel width $\gamma$ & 1; 0.4752742 \\
+Optimal Transport & $\varepsilon$ (entropic reg.) & 0.01 \\
+Optimal Transport & $\lambda_m$ (marginal relax.) & 0.5 \\
+OT confidence check & Mixing-score neighbours $k$ & 5 \\
+Cross-validation & Outer folds & 25 (fundus, multimodal); 5 (echo) \\
+Cross-validation & Random seed & 42 \\
+Classification & NB decision threshold & 0.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation criteria}
+Performance is reported as accuracy, precision, recall (sensitivity), specificity, F1-score, balanced accuracy and ROC-AUC, as mean $\pm$ standard deviation across folds. Because of the class imbalance, a result is accepted only if it passes a non-degenerate-classifier check (recall $\ge 0.3$ and specificity $\ge 0.3$), and it is compared with the majority-class accuracy (0.804 for the fundus cohort, 0.615 for the echo cohort).
+
+\textbf{OT confidence check.} For each modality, the overall normal-versus-abnormal comparison (no patient inserted) is characterised by three diagnostics computed from the same unbalanced solve that is used for scoring. The \emph{marginal error} $\max(\lVert P\mathbf{1}-\mu\rVert_\infty,\lVert P^{\top}\mathbf{1}-\nu\rVert_\infty)$ measures how far the row and column sums of the plan deviate from the prescribed uniform masses. Because the formulation is unbalanced, such deviation is permitted, and a small value means that little mass was created or removed. The \emph{modality mixing score} is the mean, over all points of both groups, of the fraction of a point's $k=5$ nearest neighbours that belong to the other group. It is near 0 for well-separated groups, but because it averages over all points, its value for unrelated groups depends on the class proportions and lies below 0.5 when the groups differ in size, so it is a reliable reference only within one cohort. The \emph{silhouette score} of the normal/abnormal grouping lies in $[-1,1]$ and is higher for more cleanly separated groups. It is less sensitive to the group sizes and is therefore used alongside the mixing score.
+
+% =====================================================================
+\section{Detailed System Architecture and Description}
+\textbf{Why Optimal Transport, and the question it answers.} Section~I set out the obstacle in words. Fundus and echocardiogram patients are unpaired, so no cross-modality correspondence $(\mathbf{x}_{\text{fundus},i},\mathbf{x}_{\text{echo},i})$ for the same patient $i$ exists, and the feature-level and decision-level fusion used in prior ECG-echo and echo-MRI work~\cite{goto2021,torres2022,puyol2022} cannot be applied as published. This section answers why Optimal Transport specifically resolves this, and what mathematical object it produces in place of a paired feature vector or a paired prediction.
+
+Consider one modality $M$ and one patient feature vector $\mathbf{x}$. A class prototype or a decision boundary summarises a reference population by a few parameters. OT instead treats the normal reference group $G_{M,\text{Normal}}=\{\mathbf{g}_1,\dots,\mathbf{g}_n\}$ and the abnormal reference group $G_{M,\text{Abnormal}}$ as empirical distributions -- point clouds with uniform mass -- and compares $\mathbf{x}$ with the whole shape of each of them. If the mass of $\mathbf{x}$ had to be redistributed across $G_{M,\text{Abnormal}}$ (or, symmetrically, across $G_{M,\text{Normal}}$), what is the minimum total cost, where cost is the distance each unit of mass travels? This minimum, computed from the coupling $P^{\star}$ of \eqref{eq:ot}, is a single number that depends on the position of $\mathbf{x}$ \emph{relative to the whole shape} of one reference population, not on any single reference patient it might resemble. No step in this computation asks which echo patient corresponds to $\mathbf{x}$; the only identities involved are $\mathbf{x}$ itself and the two reference groups of its own modality. This is the precise sense in which OT needs no patient pairing. Pairing is a question about identity \emph{across} modalities, whereas the transport cost answers a question about geometry \emph{within} one modality.
+
+Two further design choices follow from the data, not from a general preference for OT over other distances. First, the normal and abnormal groups are small and of different sizes. In preliminary runs, the balanced formulation (\eqref{eq:ot} with $\lambda_m\to\infty$) gave a much more diffuse transport plan, with higher plan entropy, than the unbalanced form at every $\varepsilon$ and iteration setting tried. Relaxing the marginal constraints to the unbalanced, entropic form actually used removed this problem, because the plan is no longer forced to give every reference point exactly its equal share of transported mass. The value $\lambda_m=0.5$ was chosen in a sweep on training-fold data as one at which the plan entropy was already below half of its theoretical maximum while the per-patient separation signal remained clearly present, and the signal vanished below $\lambda_m\approx0.2$. Second, because the cost is computed inside each modality's own feature space, the fundus computation and the echo computation never need a shared coordinate system between modalities -- a requirement that would itself have demanded either paired training data or a learned cross-modal mapping, exactly the two options this paper sets out to avoid. The two transport costs are combined only after each is reduced to the one signed scalar $v_M$ of \eqref{eq:vm}. Section~IV-F gives the full algorithm, and Fig.~\ref{fig:arch} marks where the two per-modality OT computations sit in the pipeline, each entirely inside its own modality's branch.
+
+\textbf{Design requirements.} Three further requirements follow from the data. The pipeline should be interpretable, so every value that reaches the classifier (the fundus value, the echo value, the transport marginal error) is a measurable distance rather than a network activation. It must respect the small, imbalanced cohorts (19 abnormal of 97 fundus patients; 80 abnormal of 130 echo patients), because a classifier that always predicts the majority class reports a misleadingly high accuracy, so a non-degeneracy check and a majority-class baseline are required. And it must avoid leakage. Reference groups, representative patients and classifier parameters are fitted on training-fold patients only, and splits are made at the patient level.
+
+\subsection{Overall framework}
+Fig.~\ref{fig:arch} shows the system as two parallel chains. The fundus chain preprocesses each patient's raw views and extracts frequency-domain features with FFT and EMD. The echo chain preprocesses video frames and extracts temporal, graph-based features with HVG and HIM distance. Each modality's feature vector is compared by unbalanced entropic OT with that modality's own normal and abnormal reference groups, giving one value per modality. The values are added and Gaussian Naive Bayes produces the Healthy/CVD prediction. The fundus and echo features are never merged into one vector at any stage, and neither is the OT computation itself. The fundus OT solve (Section~IV-F) uses only fundus reference groups and the echo OT solve uses only echo reference groups, so no step in the pipeline requires, or constructs, a correspondence between a fundus patient and an echo patient.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/architecture.png}
+\caption{Architecture of the proposed framework. Each modality is scored against its own normal and abnormal reference groups by Optimal Transport; the costs are combined only at the decision level.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Fundus preprocessing}
+Each of the four raw views is cropped to the circular field of view, resized to $512\times512$ and split into its three RGB channels, giving 12 single-channel pseudo-views per patient. Each pseudo-view is independently denoised with a $3\times3$ median filter and enhanced with contrast-limited adaptive histogram equalisation (CLAHE)~\cite{zuiderveld1994}. Fig.~\ref{fig:prep} shows the stages on one patient.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{figs/preprocessing_fundus.png}
+\caption{Fundus preprocessing stages for one patient (OD view): raw capture, field-of-view crop, green channel at $512\times512$, median denoising and CLAHE enhancement.}
+\label{fig:prep}
+\end{figure*}
+
+\subsection{Fundus feature extraction}
+For every pseudo-view $I_v$, the log-magnitude spectrum is $S_v(u,w)=\log\!\big(1+|\mathcal{F}\{I_v(x,y)\}|\big)$, with the zero frequency shifted to the centre, where $(u,w)$ indexes frequency coordinates centred at $(c_u,c_w)$. The spectrum is divided by its total so that it sums to one, which makes the later distances compare spectral shape rather than image contrast. Every frequency coordinate is then reduced to a single normalised radius
+\begin{equation}
+r(u,w)=\frac{1}{r_{\max}}\sqrt{(u-c_u)^2+(w-c_w)^2},
+\label{eq:radius}
+\end{equation}
+clipped to $[0,1]$, where $r_{\max}$ is half the length of the spectrum's shorter side. The spectrum is partitioned by $r$ into three concentric radial bands -- low $r\in[0,0.15)$ (20 bins), mid $r\in[0.15,0.50)$ (30 bins) and high $r\in[0.50,1.00]$ (30 bins) -- and each band is reduced to a histogram over its radius-bin centres $r_k$, whose weight $p_k$ is the normalised spectrum summed over the bin and rescaled so that the band sums to one. For two such histograms $p,q$ of the same band, the Earth Mover's Distance~\cite{rubner2000} used here is the 1-D Wasserstein-1 distance, computed from their cumulative sums $F_p(r_k)=\sum_{j\le k}p_j$ over the radius coordinate,
+\begin{equation}
+\mathrm{EMD}(p,q)=\sum_{k} \big|\,F_p(r_k)-F_q(r_k)\,\big|\,(r_{k+1}-r_k).
+\label{eq:emd}
+\end{equation}
+Two families of EMD features are computed per (pseudo-view, band), using training-fold patients only:
+\begin{itemize}
+\item \emph{To-healthy EMD} (36-D, 12 pseudo-views $\times$ 3 bands): the mean value of \eqref{eq:emd} between the patient's band histogram and the histograms of all normal training patients.
+\item \emph{Dual-reference EMD} (72-D, 12 $\times$ 3 $\times$ 2 references): one normal and one abnormal representative patient are chosen from the training fold by minimising $D_{\mathrm{composite}}(k)=\alpha D_{\mathrm{intra}}(k)+(1-\alpha)\big(1-D_{\mathrm{inter}}(k)\big)$ with $\alpha=0.5$, where $D_{\mathrm{intra}}(k)$ and $D_{\mathrm{inter}}(k)$ are the mean pairwise EMD (averaged over pseudo-views and bands) of training patient $k$ to the other training patients of its own class and to the training patients of the opposite class, and the value of \eqref{eq:emd} to each representative is kept per band.
+\end{itemize}
+Concatenation gives the 108-D fundus vector, passed on without scaling, selection or reduction.
+
+\subsection{Echocardiogram feature extraction}
+For both views (A4C and A2C), up to 24 frames are sampled uniformly from each video, and every sampled frame is reduced inside the region of interest to 7 first-order statistics and 24 GLCM~\cite{haralick1973} properties (6 properties at 2 pixel distances $\times$ 2 angles of $0^\circ$ and $90^\circ$), giving 31 channels per view and 62 in total.
+
+The first-order statistics are the standard moments of the $N$ pixel intensities $x_n$ inside the region of interest, together with the energy and entropy of the frame's own 64-bin normalised intensity histogram $h_b$ on $[0,1]$:
+\begin{equation}
+\begin{aligned}
+\mu &= \frac{1}{N}\sum_{n=1}^{N} x_n, \qquad \sigma^2 = \frac{1}{N}\sum_{n=1}^{N} (x_n-\mu)^2, \\
+\mathrm{skew} &= \frac{1}{N\sigma^3}\sum_{n=1}^{N}(x_n-\mu)^3, \\
+\mathrm{kurt} &= \frac{1}{N\sigma^4}\sum_{n=1}^{N}(x_n-\mu)^4 - 3, \\
+\mathrm{energy} &= \sum_{b} h_b^2, \qquad \mathrm{entropy} = -\sum_{b} h_b\log h_b.
+\end{aligned}
+\label{eq:firstorder}
+\end{equation}
+The GLCM properties are computed from $p(i,j)$, the normalised co-occurrence probability of quantised gray levels $i,j\in\{0,\dots,63\}$ at a fixed pixel distance and angle, with marginal mean and standard deviation $\mu_i,\sigma_i$ and $\mu_j,\sigma_j$:
+\begin{equation}
+\begin{aligned}
+\mathrm{Contrast} &= \sum_{i,j}(i-j)^2 p(i,j), \\
+\mathrm{Homogeneity} &= \sum_{i,j}\frac{p(i,j)}{1+(i-j)^2}, \\
+\mathrm{ASM} &= \sum_{i,j}p(i,j)^2, \qquad \mathrm{Energy} = \sqrt{\mathrm{ASM}}, \\
+\mathrm{Correlation} &= \sum_{i,j}\frac{(i-\mu_i)(j-\mu_j)\,p(i,j)}{\sigma_i\sigma_j}, \\
+\mathrm{Dissimilarity} &= \sum_{i,j}|i-j|\,p(i,j).
+\end{aligned}
+\label{eq:glcm}
+\end{equation}
+These values of \eqref{eq:firstorder} and \eqref{eq:glcm} describe single frames and carry no motion information, so temporal modelling is left to the graph stage.
+
+\subsection{Temporal graph and HIM analysis}
+For each channel, the per-frame values are placed in order and resampled by linear interpolation to a fixed length of 50 points so that every graph has the same number of nodes. The sequence $\{y_1,\dots,y_{50}\}$ is converted into a $50\times50$ binary, symmetric, zero-diagonal adjacency matrix of a Horizontal Visibility Graph~\cite{luque2009}: nodes $i<j$ are connected if and only if every intermediate point $k$ with $i<k<j$ satisfies $y_k<\min(y_i,y_j)$. Fig.~\ref{fig:hvg} shows an example.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figs/hvg_example.png}
+\caption{Horizontal Visibility Graph built from the mean-intensity sequence of one A4C echocardiogram, drawn over the signal.}
+\label{fig:hvg}
+\end{figure}
+
+For each channel, the healthy-reference graph is the normal graph with the smallest average HIM distance to the other normal graphs of that channel. A patient's graph is then compared with it using the Hamming--Ipsen--Mikhailov distance~\cite{jurman2015},
+\begin{equation}
+\mathrm{HIM}(G_1,G_2)=\frac{\sqrt{H^{2}+\xi\,\mathrm{IM}^{2}}}{\sqrt{1+\xi}},
+\label{eq:him}
+\end{equation}
+where $H$ is the normalised Hamming distance between the adjacency matrices (edge-level difference), $\mathrm{IM}$ is the Ipsen--Mikhailov distance (a measure of the difference in global shape computed from the spectra of the graph Laplacians, with kernel width $\gamma$), and $\xi$ weights the two terms. The values used are $\xi=1$ and $\gamma=0.4752742$. The 62 per-channel distances form the echo vector $\mathbf{y}_{\mathrm{echo}}\in\mathbb{R}^{62}$.
+
+\subsection{Per-modality optimal transport scoring}
+For a modality $M\in\{\text{Fundus},\text{Echo}\}$ and a patient vector $\mathbf{x}$, the fold's normal-group matrix $G_{M,\mathrm{Normal}}$ and abnormal-group matrix $G_{M,\mathrm{Abnormal}}$ are used to solve unbalanced entropic OT twice. The cost $c_{N\to A}(\mathbf{x})$ is obtained by inserting $\mathbf{x}$ into $G_{M,\mathrm{Normal}}$ and solving against $G_{M,\mathrm{Abnormal}}$, and the cost $c_{A\to N}(\mathbf{x})$ by inserting $\mathbf{x}$ into $G_{M,\mathrm{Abnormal}}$ and solving against $G_{M,\mathrm{Normal}}$. In each solve, the cost is the transport cost carried by the inserted row. Thus $c_{N\to A}$ measures how far $\mathbf{x}$ is from the abnormal group, and $c_{A\to N}$ how far it is from the normal group. The unbalanced formulation relaxes the requirement that the marginals match exactly~\cite{chizat2018}:
+\begin{equation}
+\begin{split}
+P^{\star}=\arg\min_{P\ge0}\ &\sum_{i,j}P_{ij}C_{ij}+\varepsilon\,\mathrm{KL}(P\Vert\mu\nu^{\top}) \\
+&+\lambda_m\big(\mathrm{KL}(P\mathbf{1}\Vert\mu)+\mathrm{KL}(P^{\top}\mathbf{1}\Vert\nu)\big),
+\end{split}
+\label{eq:ot}
+\end{equation}
+where $\mu$ and $\nu$ are uniform masses on the two point clouds. The problem is solved by the Sinkhorn algorithm~\cite{cuturi2013,peyre2019}, as implemented in the POT library~\cite{flamary2021}, with $\varepsilon=0.01$, $\lambda_m=0.5$ and Euclidean ground cost $C$. The patient's transport cost is $\sum_j P^{\star}(i^{*},j)\,C(i^{*},j)$, where $i^{*}$ is the inserted row, which gives $c_{N\to A}(\mathbf{x})$ and $c_{A\to N}(\mathbf{x})$.
+
+\subsection{Value derivation, combination and classification}
+For each available modality, the value is the signed difference
+\begin{equation}
+v_M=c_{N\to A}(\mathbf{x})-c_{A\to N}(\mathbf{x}),
+\label{eq:vm}
+\end{equation}
+so $v_M>0$ indicates that the patient is closer to the normal group than to the abnormal group, and $v_M<0$ the opposite. When both modalities are available, $v=v_{\mathrm{fundus}}+v_{\mathrm{echo}}$. In the evaluation reported here, no fundus patient has a matched echo scan, so $v=v_{\mathrm{fundus}}$ is used directly, because an echo value computed from a fixed class-mean substitute would add the same constant to every patient and carry no patient-specific information. A Gaussian Naive Bayes classifier with the single feature $v$ fits a univariate Gaussian $\mathcal{N}(\mu_c,\sigma_c^{2})$ and a prior for each class on the training-fold values, so that it reduces to a one-dimensional Gaussian class-conditional classifier, and a posterior threshold of 0.5 gives the Healthy/CVD prediction.
+
+% =====================================================================
+\section{Experimental Results}
+Three experiments were run: a unimodal fundus experiment, a unimodal echo experiment and the multimodal OT experiment. For each, the configuration reported is the best non-degenerate one among the variants tried. These variants were compared on the same cross-validation folds and no nested validation was used, so the reported figures are optimistic estimates (Section~VI-B).
+
+\subsection{Unimodal fundus}
+The fundus-only reference uses the 108-D vector with fold-scoped standardisation, ANOVA feature selection ($k=54$), SMOTE balancing~\cite{chawla2002} and a Random Forest, over 25 folds on 97 patients. This configuration was selected from a grid of 788 combinations of feature set, ANOVA $k$, optional PCA and classifier evaluated on the same folds. It reaches an accuracy of $0.779\pm0.073$, recall $0.517\pm0.245$, specificity $0.844\pm0.085$ and ROC-AUC $0.754\pm0.145$ (Table~\ref{tab:compare}).
+
+\subsection{Unimodal echo}
+The echo-only reference is a different representation from the 62-D HIM vector. It extracts mean, standard deviation and skewness signals from A4C and A2C, resamples them to 50 points, converts each into an HVG and computes 11 network-topology descriptors per channel (degree entropy, clustering coefficient, algebraic connectivity, graph energy, path length and others), forming a 66-D vector for a Random Forest under 5 group-aware stratified folds on 130 patients. The Random Forest had the highest accuracy of the 12 classifiers compared on these folds. It gives an accuracy of $0.669\pm0.089$, recall $0.800\pm0.112$, specificity $0.460\pm0.114$ and ROC-AUC $0.629\pm0.127$ (Table~\ref{tab:compare}).
+
+\subsection{Multimodal optimal transport}
+Table~\ref{tab:compare} gives the per-modality OT scoring plus Gaussian Naive Bayes result over 25 folds. Because the two cohorts share no patient, the value that is evaluated is the fundus value alone (Section~IV-G). The scoring reaches an accuracy of $0.804\pm0.081$, specificity $0.925\pm0.076$, recall $0.300\pm0.224$ and ROC-AUC $0.644\pm0.157$. Its accuracy equals the majority-class accuracy of the fundus cohort, its recall only just passes the non-degeneracy check, and its ROC-AUC is lower than that of the fundus-only reference. The differences in accuracy between the three columns are well within the fold-to-fold standard deviations, so no column can be called more accurate than another. The OT scoring does give the highest specificity, at the cost of recall, which is consistent with a decision boundary dominated by the larger normal class when the classes are imbalanced and no cost-sensitive threshold is used.
+
+\begin{table}[!t]
+\caption{Fundus-only, echo-only and OT scoring results (mean $\pm$ SD over folds; fundus and OT scoring 25 folds, echo 5 folds). $^{\ast}$Per-modality OT scoring; the evaluated value is the fundus value, because the cohorts are unpaired. Majority-class accuracy: 0.804 (fundus cohort), 0.615 (echo cohort).}
+\label{tab:compare}
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric & Fundus-only & Echo-only & OT scoring$^{\ast}$ \\
+\midrule
+Accuracy & $0.779\pm0.073$ & $0.669\pm0.089$ & $\mathbf{0.804}\pm0.081$ \\
+Recall & $0.517\pm0.245$ & $\mathbf{0.800}\pm0.112$ & $0.300\pm0.224$ \\
+Specificity & $0.844\pm0.085$ & $0.460\pm0.114$ & $\mathbf{0.925}\pm0.076$ \\
+ROC-AUC & $\mathbf{0.754}\pm0.145$ & $0.629\pm0.127$ & $0.644\pm0.157$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figs/comparison.png}
+\caption{Fundus-only, echo-only and multimodal OT results (the multimodal bar is the per-modality OT scoring, evaluated through the fundus value only). The dotted line marks the majority-class accuracy of the fundus cohort (0.804).}
+\label{fig:compare}
+\end{figure}
+
+\subsection{OT confidence check}
+Both marginal errors are small (Table~\ref{tab:ot}, Fig.~\ref{fig:ot}), so the unbalanced relaxation changed the prescribed masses only slightly in either modality. The two separation diagnostics point in the same direction. Fundus has the lower mixing score (0.312 against 0.456) and the higher silhouette score (0.144 against 0.040). Both silhouette values are low, however, and the mixing scores must be read with the class imbalance of both cohorts in mind, so neither modality's groups are cleanly separated, and the fundus groups are only moderately better separated than the echo groups. The echo reference groups (the fixed 104-patient subset) are identical in every fold, so the echo entries do not vary across folds.
+
+\begin{table}[!t]
+\caption{OT confidence check, mean over 25 folds (echo reference groups are identical in every fold).}
+\label{tab:ot}
+\centering
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Confidence metric & Fundus & Echo \\
+\midrule
+Marginal error & 0.0008 & 0.0056 \\
+Modality mixing score & 0.312 & 0.456 \\
+Silhouette score & 0.144 & 0.040 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figs/ot_confidence.png}
+\caption{OT confidence diagnostics for fundus and echo (marginal error and modality mixing score); the dotted line marks 0.5, the mixing score of perfectly intermixed groups of equal size.}
+\label{fig:ot}
+\end{figure}
+
+\subsection{Comparison with existing work}
+Table~\ref{tab:existing} lists results reported by closely related studies next to ours. The deep-learning studies train on large datasets and offer limited insight into individual predictions, whereas our handcrafted approach aims at interpretability and a small data and compute footprint rather than maximal discrimination. The figures are not comparable between studies, since datasets, cohort sizes, labels and tasks differ. In particular, the accuracy of the OT scoring (0.804) equals the majority-class rate of its own cohort and should not be read against the 84\% reported by Muthukumar et al.~\cite{muthukumar2025} for paired ECG and fundus data. The table places our results in context and does not claim a head-to-head ranking.
+
+\begin{table}[!t]
+\caption{Comparison with reported results. Not a head-to-head ranking: datasets and tasks differ.}
+\label{tab:existing}
+\centering
+\small
+\begin{tabular}{@{}p{2.2cm}p{1.4cm}p{2.2cm}p{1.8cm}@{}}
+\toprule
+Study & Modality & Approach & Result \\
+\midrule
+Poplin et al.~\cite{poplin2018} & Fundus & Inception-v3 & AUC 0.70 (cardiac events) \\
+Ouyang et al.~\cite{ouyang2020} & Echo & DeepLabV3 + 3D CNN & AUC 0.97 (reduced EF) \\
+Muthukumar et al.~\cite{muthukumar2025} & Fundus + ECG & FFT + EMD fusion & Acc.\ 84\% \\
+Proposed (fundus) & Fundus & FFT + EMD, RF & Acc.\ 0.779, AUC 0.754 \\
+Proposed (echo) & Echo & HVG, RF & Acc.\ 0.669, AUC 0.629 \\
+Proposed (OT scoring) & Fundus + echo (fundus value) & Per-modality OT + NB & Acc.\ 0.804, AUC 0.644 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Discussion}
+\subsection{What the Results Support}
+The unimodal results and the OT diagnostics agree that the fundus representation carries a usable healthy/CVD signal, with ROC-AUC 0.754 for the fundus-only reference and a silhouette score of 0.144, although the separation is only moderate. The echo representation is weaker (ROC-AUC 0.629 for the echo-only reference and a silhouette score of 0.040 for the HIM vector, which are computed on two different echo representations). The unbalanced OT solves gave a far less diffuse plan than the balanced formulation.
+
+\subsection{Limitations}
+(i) The accuracy of the OT scoring (0.804) equals the accuracy of always predicting normal on the fundus cohort (78 of 97), so accuracy alone does not show a gain. The informative figures are the specificity of 0.925 and the unimodal AUCs. (ii) A recall of 0.300 means most CVD cases in the fundus cohort are missed, and the AUC of the scoring (0.644) is lower than that of the fundus-only reference (0.754). (iii) Because the cohorts are unpaired, the evaluated fusion reduces to $v=v_{\mathrm{fundus}}$; the additive combination of the two modalities is defined but could not be tested on real matched patients, and the echo branch is assessed only through its own unimodal experiment and OT diagnostics. (iv) The fundus cohort is small and imbalanced (19 abnormal) and comes from one source, and the standard deviations across folds are large (for example $\pm0.245$ on recall). (v) The reported configurations were selected among many variants (788 fundus configurations, 12 echo classifiers) on the same folds on which they are reported, and $\lambda_m$ was set by a preliminary sweep, without nested validation or a held-out test set, so the figures are optimistic. (vi) The echo-only experiment uses 5 folds against 25 for the others. (vii) The echo labels are the HMC-QU infarction annotation of the A4C video. Patients without infarction are not necessarily healthy, and the A4C and A2C videos of a patient may carry different labels. (viii) No external validation was performed. (ix) The experiments compare handcrafted pipelines against each other, not against deep networks on the same data.
+
+\subsection{Clinical Scope}
+The output is a research-level screening score. It was not validated against clinical outcomes and must not be used for diagnosis.
+
+\subsection{Social Impact and Sustainability}
+Retinal photography and echocardiography are typically less costly and more widely available than cardiac MRI or CT, so an interpretable score could in principle support screening in smaller clinics, where clinicians can trace a score back to measurable distances. Diagnostic integrity is kept on unpaired data by never fabricating missing-modality values. This work does not yet demonstrate screening performance sufficient for deployment.
+
+Handcrafted features and classical machine learning avoid the training cost of deep networks and run on standard CPU hardware, and the decoupled per-modality design lets either pipeline be updated or extended without retraining the whole framework.
+
+\subsection{Future Work}
+Once a matched fundus--echo cohort is available, the additive fusion can be tested on real patients, and feature-level fusion, which needs paired data, becomes possible. The fundus and echo feature vectors could then be mapped into a shared latent space, for example by Low-Rank Fusion, which captures cross-modal interactions through factorised tensors, or by Product-of-Experts fusion, which combines distributions across modalities multiplicatively. Further priorities are more abnormal fundus cases, external multi-site validation, nested validation of the configuration choices, and a threshold or cost-sensitive rule to raise recall.
+
+% =====================================================================
+\section{Conclusion}
+We built an interpretable framework for cardiovascular disease identification that combines retinal fundus images and echocardiogram sequences without assuming patient-level pairing. A 108-D fundus vector (FFT and EMD) and a 62-D echo vector (GLCM features, HVG and HIM distance) are each scored against their own normal and abnormal reference groups by unbalanced entropic OT, the signed cost differences are added, and Gaussian Naive Bayes predicts Healthy or CVD. Under patient-level cross-validation, the fundus-only reference reached an accuracy of 0.779 and ROC-AUC 0.754, the echo-only reference an accuracy of 0.669 and AUC 0.629, and the OT scoring an accuracy of 0.804, specificity of 0.925 and AUC 0.644, while the OT diagnostics indicate that the fundus groups are moderately better separated than the echo groups. The results are modest. The accuracy of the OT scoring matches the majority-class rate, recall is low, the reported configurations were selected on the evaluation folds, and fusion could be evaluated only through the fundus value. The contribution is a transparent, leakage-controlled method and a documented baseline for decision-level fusion of unpaired modalities.
+
+\section*{Acknowledgment}
+The authors thank their guide, Dr.\ P.\ Mirunalini, for her guidance, and the Department of Computer Science and Engineering, Sri Sivasubramaniya Nadar College of Engineering, for the facilities provided. The authors also acknowledge the creators of the open HMC-QU dataset (Hamad Medical Corporation Heart Hospital, Qatar University and Tampere University) used in this work.
+
+\input{refs}
+
+\end{document}
